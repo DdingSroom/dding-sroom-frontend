@@ -54,9 +54,9 @@ export default function AdminSuggestionsPage() {
   const error = queryError ? parseError(queryError) : '';
   const fetchSuggestions = () => refetch();
   const { grouped, sortedDates } = useMemo(() => {
-    const suggestions = (data?.suggestions ?? data ?? []).map(
-      safeNormalizeSuggestion,
-    );
+    const suggestions = Array.isArray(data?.suggestions)
+      ? data.suggestions.map(safeNormalizeSuggestion)
+      : [];
     const bucket = {};
     for (const s of suggestions) {
       const key = formatDateOnly(s.createdAt);

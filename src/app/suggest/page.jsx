@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import FooterNav from '@components/common/FooterNav';
 import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
@@ -37,6 +37,7 @@ const bytesToMB = (bytes) => (bytes / (1024 * 1024)).toFixed(1);
 export default function SuggestPage() {
   // const router = useRouter();
 
+  const queryClient = useQueryClient();
   const { userId } = useTokenStore();
   const [category, setCategory] = useState(categories[0].value);
   const [place, setPlace] = useState(places[0].value);
@@ -49,6 +50,9 @@ export default function SuggestPage() {
       if (files.length > 0) {
         await uploadAllImages(suggestionId);
       }
+      await queryClient.invalidateQueries({
+        queryKey: suggestion.getList._def,
+      });
       setSuccessMsg('건의가 정상적으로 접수되었어요.');
       setTitle('');
       setContent('');

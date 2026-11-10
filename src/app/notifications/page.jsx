@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
@@ -15,6 +15,8 @@ import {
 } from '@api/notification.api';
 
 export default function NotificationList() {
+  const queryClient = useQueryClient();
+
   // 전체 공지사항 조회
   const {
     data,
@@ -30,12 +32,38 @@ export default function NotificationList() {
   const { mutate: incrementViewCount } = useMutation({
     mutationFn: incrementNotificationViewCount,
     retry: false,
+    onSuccess: (_, { notificationId }) => {
+      queryClient.setQueryData(notification.getList().queryKey, (previous) =>
+        previous?.data
+          ? {
+              ...previous,
+              data: previous.data.map((item) =>
+                item.id === notificationId
+                  ? { ...item, viewCount: item.viewCount + 1 }
+                  : item,
+              ),
+            }
+          : previous,
+      );
+    },
   });
 
   // 특정 공지사항 읽음 처리
   const { mutate: markAsRead } = useMutation({
     mutationFn: markNotificationAsRead,
     retry: false,
+    onSuccess: (_, { notificationId }) => {
+      queryClient.setQueryData(notification.getList().queryKey, (previous) =>
+        previous?.data
+          ? {
+              ...previous,
+              data: previous.data.map((item) =>
+                item.id === notificationId ? { ...item, isRead: true } : item,
+              ),
+            }
+          : previous,
+      );
+    },
   });
 
   const [selectedNotification, setSelectedNotification] = useState(null);

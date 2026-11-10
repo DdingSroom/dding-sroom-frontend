@@ -167,22 +167,20 @@ export default function SuggestHistoryDetailPage() {
   const queryError = detailError || commentsError;
   const error = queryError ? parseError(queryError) : '';
 
-  const detail = useMemo(() => {
-    return detailData?.suggestions?.[0] ?? {};
-  }, [detailData]);
+  const detail = useMemo(
+    () => detailData?.suggestions?.[0] ?? null,
+    [detailData],
+  );
 
   const answerText = useMemo(() => {
-    if (commentsData?.comments?.length === 0) {
-      return '';
-    }
-
-    commentsData?.comments?.sort((a, b) => {
-      const aTime = new Date(a.createdAt).getTime();
-      const bTime = new Date(b.createdAt).getTime();
-      return bTime - aTime;
-    });
-
-    return commentsData?.comments[0].answer_content ?? '';
+    const comments = Array.isArray(commentsData?.comments)
+      ? commentsData.comments
+      : [];
+    const latest = [...comments].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    )[0];
+    return latest?.answer_content ?? '';
   }, [commentsData]);
 
   const [editing, setEditing] = useState(false);
@@ -199,8 +197,8 @@ export default function SuggestHistoryDetailPage() {
   const isOtherUser = Boolean(
     detail &&
     myUserId &&
-    detail.userId &&
-    String(detail.userId) !== String(myUserId),
+    detail.user_id != null &&
+    String(detail.user_id) !== String(myUserId),
   );
   useEffect(() => {
     if (isOtherUser) {
@@ -281,6 +279,12 @@ export default function SuggestHistoryDetailPage() {
           )}
           {error && (
             <div className="px-5 py-5 text-sm text-red-500">{error}</div>
+          )}
+
+          {enabled && !loading && !error && !detail && (
+            <div className="px-5 py-5 text-sm text-content-muted">
+              건의 내역을 찾을 수 없습니다.
+            </div>
           )}
 
           {!loading && !error && !isOtherUser && detail && (
