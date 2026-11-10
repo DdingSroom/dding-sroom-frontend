@@ -1,22 +1,20 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
 import Header from '@components/common/Header';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 
-import { notification } from '@api/keys/notification.key';
 import {
-  incrementNotificationViewCount,
-  markNotificationAsRead,
-} from '@api/notification.api';
+  useIncrementNotificationViewCount,
+  useMarkNotificationAsRead,
+} from '@api/hooks/use-notification-mutations';
+import { notification } from '@api/keys/notification.key';
 
 export default function NotificationList() {
-  const queryClient = useQueryClient();
-
   // 전체 공지사항 조회
   const {
     data,
@@ -29,42 +27,8 @@ export default function NotificationList() {
   const notifications = data?.error ? [] : (data?.data ?? []);
 
   // 공지사항 조회수 증가
-  const { mutate: incrementViewCount } = useMutation({
-    mutationFn: incrementNotificationViewCount,
-    retry: false,
-    onSuccess: (_, { notificationId }) => {
-      queryClient.setQueryData(notification.getList().queryKey, (previous) =>
-        previous?.data
-          ? {
-              ...previous,
-              data: previous.data.map((item) =>
-                item.id === notificationId
-                  ? { ...item, viewCount: item.viewCount + 1 }
-                  : item,
-              ),
-            }
-          : previous,
-      );
-    },
-  });
-
-  // 특정 공지사항 읽음 처리
-  const { mutate: markAsRead } = useMutation({
-    mutationFn: markNotificationAsRead,
-    retry: false,
-    onSuccess: (_, { notificationId }) => {
-      queryClient.setQueryData(notification.getList().queryKey, (previous) =>
-        previous?.data
-          ? {
-              ...previous,
-              data: previous.data.map((item) =>
-                item.id === notificationId ? { ...item, isRead: true } : item,
-              ),
-            }
-          : previous,
-      );
-    },
-  });
+  const { mutate: incrementViewCount } = useIncrementNotificationViewCount();
+  const { mutate: markAsRead } = useMarkNotificationAsRead();
 
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -175,7 +139,7 @@ export default function NotificationList() {
               {isLoading ? (
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
                   <div className="inline-flex items-center justify-center w-12 h-12 bg-gray-100 rounded-full mb-4">
-                    <div className="w-6 h-6 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
+                    <div className="w-6 h-6 border-2 border-gray-300 border-t-primary rounded-full animate-spin" />
                   </div>
                   <p className="text-gray-500 font-medium">
                     공지사항을 불러오는 중...

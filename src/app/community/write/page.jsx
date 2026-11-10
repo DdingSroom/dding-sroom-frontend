@@ -2,18 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
+import { Input } from '@components/common/input';
 import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import Textarea from '@components/common/textarea';
 import CommunityHeader from '@components/community/CommunityHeader';
-import { Input } from '@components/common/input';
 
-import { community } from '@api/keys/community.key';
-import { createCommunityPost } from '@api/community.api';
+import { useCreateCommunityPost } from '@api/hooks/use-community-mutations';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
 
@@ -40,30 +38,27 @@ export default function WritePostPage() {
   const isDirty = title !== '' || content !== '';
   const { markClean } = useUnsavedChangesGuard(isDirty);
 
-  const queryClient = useQueryClient();
-  const { mutate: createPost } = useMutation({
-    mutationFn: createCommunityPost,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setErrorMessage(response.error);
+  const { mutate: createPost } = useCreateCommunityPost();
+
+  const handleCreatePost = (data) => {
+    createPost(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setErrorMessage(response.error);
+          setShowErrorModal(true);
+          return;
+        }
+        markClean();
+        router.push('/community');
+      },
+      onError: (e) => {
+        console.error('게시글 작성 실패:', e);
+        setErrorMessage('게시글 작성 중 오류가 발생했습니다.');
         setShowErrorModal(true);
-        return;
-      }
-      await queryClient.invalidateQueries({
-        queryKey: community._def,
-        refetchType: 'none',
-      });
-      markClean();
-      router.push('/community');
-    },
-    onError: (e) => {
-      console.error('게시글 작성 실패:', e);
-      setErrorMessage('게시글 작성 중 오류가 발생했습니다.');
-      setShowErrorModal(true);
-    },
-    onSettled: () => setIsSubmitting(false),
-  });
+      },
+      onSettled: () => setIsSubmitting(false),
+    });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -79,7 +74,7 @@ export default function WritePostPage() {
     }
 
     setIsSubmitting(true);
-    createPost({
+    handleCreatePost({
       title: title.trim(),
       content: content.trim(),
       category,

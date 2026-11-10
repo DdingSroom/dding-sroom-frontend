@@ -1,18 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
+import { Input } from '@components/common/input';
 import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import Textarea from '@components/common/textarea';
 import CommunityHeader from '@components/community/CommunityHeader';
-import { Input } from '@components/common/input';
 
-import { updateCommunityPost } from '@api/community.api';
+import { useUpdateCommunityPost } from '@api/hooks/use-community-mutations';
 import { community } from '@api/keys/community.key';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
@@ -91,30 +91,27 @@ export default function EditPostPage() {
     }
   }, [data, error, userId, loadedPostId, initialValues?.postId]);
 
-  const queryClient = useQueryClient();
-  const { mutate: updatePost } = useMutation({
-    mutationFn: updateCommunityPost,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setErrorMessage(response.error);
+  const { mutate: updatePost } = useUpdateCommunityPost();
+
+  const handleUpdatePost = (data) => {
+    updatePost(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setErrorMessage(response.error);
+          setShowErrorModal(true);
+          return;
+        }
+        markClean();
+        router.push(`/community/${postId}`);
+      },
+      onError: (e) => {
+        console.error('게시글 수정 실패:', e);
+        setErrorMessage('게시글 수정 중 오류가 발생했습니다.');
         setShowErrorModal(true);
-        return;
-      }
-      await queryClient.invalidateQueries({
-        queryKey: community._def,
-        refetchType: 'none',
-      });
-      markClean();
-      router.push(`/community/${postId}`);
-    },
-    onError: (e) => {
-      console.error('게시글 수정 실패:', e);
-      setErrorMessage('게시글 수정 중 오류가 발생했습니다.');
-      setShowErrorModal(true);
-    },
-    onSettled: () => setIsSubmitting(false),
-  });
+      },
+      onSettled: () => setIsSubmitting(false),
+    });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -130,7 +127,7 @@ export default function EditPostPage() {
     }
 
     setIsSubmitting(true);
-    updatePost({
+    handleUpdatePost({
       post_id: parseInt(postId),
       title: title.trim(),
       content: content.trim(),

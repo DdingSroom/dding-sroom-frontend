@@ -7,22 +7,21 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
+import { Input } from '@components/common/input';
 import Textarea from '@components/common/textarea';
 
-import { suggestion } from '@api/keys/suggestion.key';
 import {
-  deleteSuggestionComment,
-  updateSuggestionComment,
-} from '@api/suggestion.api';
+  useDeleteSuggestionComment,
+  useUpdateSuggestionComment,
+} from '@api/hooks/use-suggestion-mutations';
+import { suggestion } from '@api/keys/suggestion.key';
 
 import AdminSuggestionComments from '../../../components/admin/AdminSuggestionComments';
 import AdminSuggestionReply from '../../../components/admin/AdminSuggestionReply';
 import SuggestionImagesByUrl from '../../../components/admin/SuggestionImagesByUrl';
-
-import { Input } from '@components/common/input';
 
 export default function AdminSuggestionsPage() {
   const [filters, setFilters] = useState({
@@ -320,28 +319,38 @@ function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
     retry: false,
   });
   const err = operationError || (queryError ? parseError(queryError) : '');
-  const { mutate: updateComment } = useMutation({
-    mutationFn: updateSuggestionComment,
-    retry: false,
-    onSuccess: async () => {
-      await load();
-      setEditingId(null);
-      setDraft('');
-      onChanged?.();
-    },
-    onError: (e) => setErr(parseError(e)),
-    onSettled: () => setSaving(false),
-  });
-  const { mutate: deleteComment } = useMutation({
-    mutationFn: deleteSuggestionComment,
-    retry: false,
-    onSuccess: async () => {
-      await load();
-      onChanged?.();
-    },
-    onError: (e) => setErr(parseError(e)),
-    onSettled: () => setSaving(false),
-  });
+  const { mutate: updateComment } = useUpdateSuggestionComment();
+  const { mutate: deleteComment } = useDeleteSuggestionComment();
+
+  const handleUpdateComment = (data) => {
+    updateComment(
+      { suggestPostId: Number(suggestPostId), data },
+      {
+        onSuccess: async () => {
+          await load();
+          setEditingId(null);
+          setDraft('');
+          onChanged?.();
+        },
+        onError: (e) => setErr(parseError(e)),
+        onSettled: () => setSaving(false),
+      },
+    );
+  };
+
+  const handleDeleteComment = (commentId) => {
+    deleteComment(
+      { suggestPostId: Number(suggestPostId), commentId },
+      {
+        onSuccess: async () => {
+          await load();
+          onChanged?.();
+        },
+        onError: (e) => setErr(parseError(e)),
+        onSettled: () => setSaving(false),
+      },
+    );
+  };
   const previousRefreshKey = useRef(refreshKey);
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState('');
@@ -406,7 +415,7 @@ function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
       return;
     }
     setSaving(true);
-    updateComment({
+    handleUpdateComment({
       comment_id: editingId,
       answer_content: draft.trim(),
     });
@@ -420,7 +429,7 @@ function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
     const id = deleteTargetId;
     setDeleteTargetId(null);
     setSaving(true);
-    deleteComment(id);
+    handleDeleteComment(id);
   };
 
   return (

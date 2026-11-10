@@ -2,22 +2,21 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
+import Dropdown from '@components/common/dropdown';
 import FooterNav from '@components/common/FooterNav';
-import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
-import Textarea from '@components/common/textarea';
-import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import { Input } from '@components/common/input';
+import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
+import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
+import Textarea from '@components/common/textarea';
 
+import { useCreateSuggestion } from '@api/hooks/use-suggestion-mutations';
 import axiosInstance from '@api/instance';
 import { suggestion } from '@api/keys/suggestion.key';
-import { createSuggestion as createSuggestionApi } from '@api/suggestion.api';
+import { categories, places } from '@constants/select-options';
 
 import useTokenStore from '../../stores/useTokenStore';
-import Dropdown from '@components/common/dropdown';
-
-import { categories, places } from '@constants/select-options';
 
 const MAX_TITLE = 20;
 const MAX_CONTENT = 3000;
@@ -37,38 +36,35 @@ const bytesToMB = (bytes) => (bytes / (1024 * 1024)).toFixed(1);
 export default function SuggestPage() {
   // const router = useRouter();
 
-  const queryClient = useQueryClient();
   const { userId } = useTokenStore();
   const [category, setCategory] = useState(categories[0].value);
   const [place, setPlace] = useState(places[0].value);
-  const { mutate: createSuggestionMutation } = useMutation({
-    mutationFn: createSuggestionApi,
-    retry: false,
-    onSuccess: async (data) => {
-      console.log('응답 데이터: ', data); // (서버 수정 필요) 응답 데이터에 suggestionID가 없는채로 전송.
-      const suggestionId = extractSuggestionId(data);
-      if (files.length > 0) {
-        await uploadAllImages(suggestionId);
-      }
-      await queryClient.invalidateQueries({
-        queryKey: suggestion.getList._def,
-      });
-      setSuccessMsg('건의가 정상적으로 접수되었어요.');
-      setTitle('');
-      setContent('');
-      setFiles([]);
-      setUploadProgress({});
-    },
-    onError: (err, payload) => {
-      console.error('[POST /api/suggestions] failed', {
-        status: err?.response?.status,
-        data: err?.response?.data,
-        payload,
-      });
-      setErrorMsg(parseError(err));
-    },
-    onSettled: () => setSubmitting(false),
-  });
+  const { mutate: createSuggestionMutation } = useCreateSuggestion();
+  const handleCreateSuggestion = (data) => {
+    createSuggestionMutation(data, {
+      onSuccess: async (response) => {
+        console.log('응답 데이터: ', response); // (서버 수정 필요) 응답 데이터에 suggestionID가 없는채로 전송.
+        const suggestionId = extractSuggestionId(response);
+        if (files.length > 0) {
+          await uploadAllImages(suggestionId);
+        }
+        setSuccessMsg('건의가 정상적으로 접수되었어요.');
+        setTitle('');
+        setContent('');
+        setFiles([]);
+        setUploadProgress({});
+      },
+      onError: (err, payload) => {
+        console.error('[POST /api/suggestions] failed', {
+          status: err?.response?.status,
+          data: err?.response?.data,
+          payload,
+        });
+        setErrorMsg(parseError(err));
+      },
+      onSettled: () => setSubmitting(false),
+    });
+  };
   const { refetch: refetchSuggestions } = useQuery({
     ...suggestion.getList({ category, location: place }),
     enabled: false,
@@ -307,7 +303,7 @@ export default function SuggestPage() {
     }
 
     setSubmitting(true);
-    createSuggestionMutation({
+    handleCreateSuggestion({
       suggest_title: title.trim(),
       suggest_content: content.trim(),
       category: String(category).trim(),

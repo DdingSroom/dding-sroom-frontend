@@ -1,24 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
+import { Input } from '@components/common/input';
 import Textarea from '@components/common/textarea';
 
+import {
+  useCreateNotification,
+  useDeleteNotification,
+  useUpdateNotification,
+} from '@api/hooks/use-notification-mutations';
+import { notification } from '@api/keys/notification.key';
 import { useDraft } from '@hooks/use-draft';
 
-import { notification } from '@api/keys/notification.key';
-import {
-  createNotification,
-  deleteNotification,
-  updateNotification,
-} from '@api/notification.api';
-
-import { Input } from '@components/common/input';
-
 export default function NotificationManagement() {
-  const queryClient = useQueryClient();
   const {
     data,
     isFetching: isLoading,
@@ -49,69 +46,70 @@ export default function NotificationManagement() {
     }
   }, [data, error]);
 
-  const { mutate: createNotificationMutation } = useMutation({
-    mutationFn: createNotification,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setAlertMessage(response.error);
-        return;
-      }
-      setAlertMessage('공지사항이 성공적으로 생성되었습니다!');
-      setFormData({ title: '', content: '' });
-      draft.clear();
-      setShowCreateForm(false);
-      await queryClient.invalidateQueries({ queryKey: notification._def });
-    },
-    onError: (error) => {
-      console.error('공지사항 생성 실패:', error);
-      setAlertMessage('공지사항 생성에 실패했습니다.');
-    },
-  });
+  const { mutate: createNotificationMutation } = useCreateNotification();
+  const { mutate: updateNotificationMutation } = useUpdateNotification();
+  const { mutate: deleteNotificationMutation } = useDeleteNotification();
 
-  const { mutate: updateNotificationMutation } = useMutation({
-    mutationFn: updateNotification,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setAlertMessage(response.error);
-        return;
-      }
-      setAlertMessage('공지사항이 성공적으로 수정되었습니다!');
-      setFormData({ title: '', content: '' });
-      setShowEditForm(false);
-      setSelectedNotification(null);
-      await queryClient.invalidateQueries({ queryKey: notification._def });
-    },
-    onError: (error) => {
-      console.error('공지사항 수정 실패:', error);
-      setAlertMessage('공지사항 수정에 실패했습니다.');
-    },
-  });
+  const handleCreateNotificationMutation = (data) => {
+    createNotificationMutation(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 생성되었습니다!');
+        setFormData({ title: '', content: '' });
+        draft.clear();
+        setShowCreateForm(false);
+      },
+      onError: (error) => {
+        console.error('공지사항 생성 실패:', error);
+        setAlertMessage('공지사항 생성에 실패했습니다.');
+      },
+    });
+  };
 
-  const { mutate: deleteNotificationMutation } = useMutation({
-    mutationFn: deleteNotification,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setAlertMessage(response.error);
-        return;
-      }
-      setAlertMessage('공지사항이 성공적으로 삭제되었습니다!');
-      await queryClient.invalidateQueries({ queryKey: notification._def });
-    },
-    onError: (error) => {
-      console.error('공지사항 삭제 실패:', error);
-      setAlertMessage('공지사항 삭제에 실패했습니다.');
-    },
-  });
+  const handleUpdateNotificationMutation = (data) => {
+    updateNotificationMutation(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 수정되었습니다!');
+        setFormData({ title: '', content: '' });
+        setShowEditForm(false);
+        setSelectedNotification(null);
+      },
+      onError: (error) => {
+        console.error('공지사항 수정 실패:', error);
+        setAlertMessage('공지사항 수정에 실패했습니다.');
+      },
+    });
+  };
+
+  const handleDeleteNotificationMutation = (id) => {
+    deleteNotificationMutation(id, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 삭제되었습니다!');
+      },
+      onError: (error) => {
+        console.error('공지사항 삭제 실패:', error);
+        setAlertMessage('공지사항 삭제에 실패했습니다.');
+      },
+    });
+  };
 
   const handleCreateNotification = () => {
     if (!formData.title.trim() || !draft.value.trim()) {
       alert('제목과 내용을 모두 입력해주세요.');
       return;
     }
-    createNotificationMutation({
+    handleCreateNotificationMutation({
       title: formData.title,
       content: draft.value,
     });
@@ -122,7 +120,7 @@ export default function NotificationManagement() {
       setAlertMessage('제목과 내용을 모두 입력해주세요.');
       return;
     }
-    updateNotificationMutation({
+    handleUpdateNotificationMutation({
       notificationId: selectedNotification.id,
       title: formData.title,
       content: formData.content,
@@ -136,7 +134,7 @@ export default function NotificationManagement() {
   const confirmDeleteNotification = () => {
     const notificationId = deleteTargetId;
     setDeleteTargetId(null);
-    deleteNotificationMutation(notificationId);
+    handleDeleteNotificationMutation(notificationId);
   };
 
   const formatDate = (dateArray) => {

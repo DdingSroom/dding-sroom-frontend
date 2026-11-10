@@ -1,18 +1,21 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter, useParams } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 
-import Dropdown from '@components/common/dropdown';
 import BasicModal from '@components/common/basic-modal';
+import Dropdown from '@components/common/dropdown';
 import FooterNav from '@components/common/FooterNav';
-import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import { Input } from '@components/common/input';
+import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import Textarea from '@components/common/textarea';
 
+import {
+  useDeleteSuggestion,
+  useUpdateSuggestion,
+} from '@api/hooks/use-suggestion-mutations';
 import { suggestion } from '@api/keys/suggestion.key';
-import { deleteSuggestion, updateSuggestion } from '@api/suggestion.api';
 import { categories, places } from '@constants/select-options';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
@@ -100,7 +103,6 @@ export default function SuggestHistoryDetailPage() {
     }
   }, [requireLogin, redirectToLogin]);
 
-  const queryClient = useQueryClient();
   const enabled = Number.isFinite(suggestId) && !requireLogin;
 
   // 건의 상세 조회
@@ -128,40 +130,34 @@ export default function SuggestHistoryDetailPage() {
   });
 
   // 건의 내용 업데이트
-  const { mutate: updateSuggestionMutation } = useMutation({
-    mutationFn: updateSuggestion,
-    retry: false,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: suggestion.getList._def,
-        refetchType: 'none',
-      });
-      await Promise.all([
-        refetchDetail({ throwOnError: true }),
-        refetchComments({ throwOnError: true }),
-      ]);
-      setEditing(false);
-      setOpMsg('수정이 완료되었습니다.');
-    },
-    onError: (e) => setOpMsg(parseError(e)),
-    onSettled: () => setSaving(false),
-  });
+  const { mutate: updateSuggestionMutation } = useUpdateSuggestion();
+  const { mutate: deleteSuggestionMutation } = useDeleteSuggestion();
 
-  // 건의 삭제하기
-  const { mutate: deleteSuggestionMutation } = useMutation({
-    mutationFn: deleteSuggestion,
-    retry: false,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: suggestion.getList._def,
-        refetchType: 'none',
-      });
-      setOpMsg('삭제되었습니다.');
-      router.push('/suggest/history');
-    },
-    onError: (e) => setOpMsg(parseError(e)),
-    onSettled: () => setSaving(false),
-  });
+  const handleUpdateSuggestion = (data) => {
+    updateSuggestionMutation(data, {
+      onSuccess: async () => {
+        await Promise.all([
+          refetchDetail({ throwOnError: true }),
+          refetchComments({ throwOnError: true }),
+        ]);
+        setEditing(false);
+        setOpMsg('수정이 완료되었습니다.');
+      },
+      onError: (e) => setOpMsg(parseError(e)),
+      onSettled: () => setSaving(false),
+    });
+  };
+
+  const handleDeleteSuggestion = (id) => {
+    deleteSuggestionMutation(id, {
+      onSuccess: async () => {
+        setOpMsg('삭제되었습니다.');
+        router.push('/suggest/history');
+      },
+      onError: (e) => setOpMsg(parseError(e)),
+      onSettled: () => setSaving(false),
+    });
+  };
 
   const loading = detailFetching || commentsFetching;
   const queryError = detailError || commentsError;
@@ -241,7 +237,7 @@ export default function SuggestHistoryDetailPage() {
 
     setSaving(true);
     setOpMsg('');
-    updateSuggestionMutation({
+    handleUpdateSuggestion({
       suggest_id: detail.id,
       suggest_title: eTitle.trim(),
       suggest_content: eContent.trim(),
@@ -262,7 +258,7 @@ export default function SuggestHistoryDetailPage() {
     setShowDeleteConfirm(false);
     setSaving(true);
     setOpMsg('');
-    deleteSuggestionMutation(detail.id);
+    handleDeleteSuggestion(detail.id);
   };
 
   return (

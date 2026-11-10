@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
+import { Input } from '@components/common/input';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import CommentItem from '@components/community/CommentItem';
 import CommunityHeader from '@components/community/CommunityHeader';
-import { Input } from '@components/common/input';
 
+import { useDeleteCommunityPost } from '@api/hooks/use-community-mutations';
 import axiosInstance from '@api/instance';
 import { community } from '@api/keys/community.key';
-import { deleteCommunityPost } from '@api/community.api';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
 import { anonymizeUsers } from '@utils/anonymizeUser';
@@ -98,6 +98,8 @@ export default function PostDetailPage() {
     }
   }, [isAuthenticated, postId, fetchComments]);
 
+  const { mutate: deletePost } = useDeleteCommunityPost();
+
   const handleCommentSubmit = async () => {
     if (!newComment.trim()) {
       return;
@@ -128,32 +130,27 @@ export default function PostDetailPage() {
     setShowDeleteConfirm(true);
   };
 
-  const queryClient = useQueryClient();
-  const { mutate: deletePost } = useMutation({
-    mutationFn: deleteCommunityPost,
-    retry: false,
-    onSuccess: async (response) => {
-      if (response.error) {
-        setErrorMessage(response.error);
+  const handleDeletePostMutation = (data) => {
+    deletePost(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setErrorMessage(response.error);
+          setShowErrorModal(true);
+          return;
+        }
+        router.push('/community');
+      },
+      onError: (e) => {
+        console.error('게시글 삭제 실패:', e);
+        setErrorMessage('게시글 삭제 중 오류가 발생했습니다.');
         setShowErrorModal(true);
-        return;
-      }
-      await queryClient.invalidateQueries({
-        queryKey: community._def,
-        refetchType: 'none',
-      });
-      router.push('/community');
-    },
-    onError: (e) => {
-      console.error('게시글 삭제 실패:', e);
-      setErrorMessage('게시글 삭제 중 오류가 발생했습니다.');
-      setShowErrorModal(true);
-    },
-  });
+      },
+    });
+  };
 
   const confirmDeletePost = () => {
     setShowDeleteConfirm(false);
-    deletePost({ post_id: parseInt(postId, 10) });
+    handleDeletePostMutation({ post_id: parseInt(postId, 10) });
   };
 
   const parseDate = (value) => {
