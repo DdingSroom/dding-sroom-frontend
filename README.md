@@ -77,6 +77,7 @@ _2026년 11월 기준_
 - **예약 날짜:** 오늘 또는 내일 선택
 - **이용 시간:** 1시간 또는 2시간 선택
 - **예약 제한:** 동일한 스터디룸에서 연속된 시간대 예약 불가
+- **예약 관리:** 내 예약 내역 조회 및 취소
 
 <details>
 <summary>📸 예약 화면 보기</summary>
@@ -91,37 +92,8 @@ _2026년 11월 기준_
   <img width="280" alt="예약 화면 4" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
 </p>
 
-</details>
-
-
-### 👤 마이페이지
-
-내 예약 내역을 확인하고 예약을 취소하거나, 계정 정보를 관리할 수 있습니다.
-
-- **예약 관리:** 내 예약 내역 조회 및 취소
-- **계정 설정:** 닉네임과 비밀번호 변경
-- **계정 관리:** 로그아웃 및 회원탈퇴
-
-<details>
-<summary>📸 마이페이지 화면 보기</summary>
-
 <p align="center">
-  <img width="280" alt="마이페이지 화면 1" src="https://github.com/user-attachments/assets/bf173927-d1f6-46ec-bb0d-40e211c7c91c" />
-  <img width="280" alt="마이페이지 화면 2" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
-</p>
-
-<p align="center">
-  <img width="280" alt="마이페이지 화면 3" src="https://github.com/user-attachments/assets/60c96de6-5fb1-4bfa-b860-96a3aeb4390e" />
-  <img width="280" alt="마이페이지 화면 4" src="https://github.com/user-attachments/assets/4f2126b7-4528-4386-88e1-b2e1c47cf4c4" />
-</p>
-
-<p align="center">
-  <img width="280" alt="마이페이지 화면 5" src="https://github.com/user-attachments/assets/329d94d1-afe4-4a32-9112-afa6faa7f03a" />
-  <img width="280" alt="마이페이지 화면 6" src="https://github.com/user-attachments/assets/4561db55-3b0f-4d71-ba56-fece032c62d2" />
-</p>
-
-<p align="center">
-  <img width="280" alt="마이페이지 화면 7" src="https://github.com/user-attachments/assets/0d696082-e95a-48c2-9a87-ca994ee4a228" />
+  <img width="280" alt="예약 내역 조회 화면" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
 </p>
 
 </details>
@@ -131,6 +103,7 @@ _2026년 11월 기준_
 | 기능 | 설명 |
 | --- | --- |
 | 회원가입 및 로그인 | 학교 이메일 인증을 통한 가입 및 로그인 |
+| 마이페이지 | 내 예약 내역 조회 및 취소, 계정 정보 관리 |
 | 비밀번호 재설정 | 학교 이메일 인증 후 비밀번호 변경 |
 | 커뮤니티 | 질문, 답변 및 공간 이용 후기 공유 |
 | 건의하기 | 공간 이용 중 발생한 불편사항과 개선 의견 전달 |
@@ -266,20 +239,14 @@ _2026년 11월 기준_
 <table>
 <thead>
 <tr>
-<th>최은택</th>
 <th>정유진</th>
 <th>오수빈</th>
 <th>박소현</th>
+<th>최은택</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td align="center">
-<a href="https://github.com/euntaek4187">
-<img src="https://github.com/euntaek4187.png" width="100" alt="최은택 GitHub 프로필" /><br />
-<b>@euntaek4187</b>
-</a>
-</td>
 <td align="center">
 <a href="https://github.com/u-zzn">
 <img src="https://github.com/u-zzn.png" width="100" alt="정유진 GitHub 프로필" /><br />
@@ -298,12 +265,18 @@ _2026년 11월 기준_
 <b>@Sohyunnnn</b>
 </a>
 </td>
+<td align="center">
+<a href="https://github.com/euntaek4187">
+<img src="https://github.com/euntaek4187.png" width="100" alt="최은택 GitHub 프로필" /><br />
+<b>@euntaek4187</b>
+</a>
+</td>
 </tr>
 <tr>
-<td align="center">🔧 Backend</td>
 <td align="center">👑 Lead / 🌐 Frontend</td>
 <td align="center">🌐 Frontend</td>
 <td align="center">🌐 Frontend</td>
+<td align="center">🔧 Backend</td>
 </tr>
 </tbody>
 </table>
