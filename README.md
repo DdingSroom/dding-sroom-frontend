@@ -77,6 +77,7 @@ _2026년 11월 기준_
 - **예약 날짜:** 오늘 또는 내일 선택
 - **이용 시간:** 1시간 또는 2시간 선택
 - **예약 제한:** 동일한 스터디룸에서 연속된 시간대 예약 불가
+- **예약 관리:** 내 예약 내역 조회 및 취소
 
 <details>
 <summary>📸 예약 화면 보기</summary>
@@ -91,21 +92,8 @@ _2026년 11월 기준_
   <img width="280" alt="예약 화면 4" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
 </p>
 
-</details>
-
-
-### 👤 마이페이지
-
-내 예약 내역을 확인하고 예약을 취소하거나, 계정 정보를 관리할 수 있습니다.
-
-- **예약 관리:** 내 예약 내역 조회 및 취소
-
-<details>
-<summary>📸 마이페이지 화면 보기</summary>
-
 <p align="center">
-  <img width="280" alt="마이페이지 화면 1" src="https://github.com/user-attachments/assets/bf173927-d1f6-46ec-bb0d-40e211c7c91c" />
-  <img width="280" alt="마이페이지 화면 2" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
+  <img width="280" alt="예약 내역 조회 화면" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
 </p>
 
 </details>
@@ -115,6 +103,7 @@ _2026년 11월 기준_
 | 기능 | 설명 |
 | --- | --- |
 | 회원가입 및 로그인 | 학교 이메일 인증을 통한 가입 및 로그인 |
+| 마이페이지 | 내 예약 내역 조회 및 취소, 계정 정보 관리 |
 | 비밀번호 재설정 | 학교 이메일 인증 후 비밀번호 변경 |
 | 커뮤니티 | 질문, 답변 및 공간 이용 후기 공유 |
 | 건의하기 | 공간 이용 중 발생한 불편사항과 개선 의견 전달 |
