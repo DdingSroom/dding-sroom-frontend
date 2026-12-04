@@ -83,17 +83,11 @@ _2026년 11월 기준_
 <summary>📸 예약 화면 보기</summary>
 
 <p align="center">
-  <img width="280" alt="예약 화면 1" src="https://github.com/user-attachments/assets/f760e7f1-2f1a-4e59-8c4c-d96ea33e254a" />
-  <img width="280" alt="예약 화면 2" src="https://github.com/user-attachments/assets/16d89973-aaa6-441b-b66a-397b1b689e55" />
-</p>
-
-<p align="center">
-  <img width="280" alt="예약 화면 3" src="https://github.com/user-attachments/assets/16c5ec69-82e2-4456-b01e-6572c01a0216" />
-  <img width="280" alt="예약 화면 4" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
-</p>
-
-<p align="center">
-  <img width="280" alt="예약 내역 조회 화면" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
+  <img width="19%" alt="예약 화면 1" src="https://github.com/user-attachments/assets/f760e7f1-2f1a-4e59-8c4c-d96ea33e254a" />
+  <img width="19%" alt="예약 화면 2" src="https://github.com/user-attachments/assets/16d89973-aaa6-441b-b66a-397b1b689e55" />
+  <img width="19%" alt="예약 화면 3" src="https://github.com/user-attachments/assets/16c5ec69-82e2-4456-b01e-6572c01a0216" />
+  <img width="19%" alt="예약 화면 4" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
+  <img width="19%" alt="예약 내역 조회 화면" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
 </p>
 
 </details>
