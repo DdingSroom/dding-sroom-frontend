@@ -1,23 +1,29 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
+import { Input } from '@components/common/input';
 import Textarea from '@components/common/textarea';
 
-import axiosInstance from '@api/instance';
+import {
+  useDeleteSuggestionComment,
+  useUpdateSuggestionComment,
+} from '@api/hooks/use-suggestion-mutations';
+import { suggestion } from '@api/keys/suggestion.key';
 
 import AdminSuggestionComments from '../../../components/admin/AdminSuggestionComments';
 import AdminSuggestionReply from '../../../components/admin/AdminSuggestionReply';
 import SuggestionImagesByUrl from '../../../components/admin/SuggestionImagesByUrl';
 
-import { Input } from '@components/common/input';
-
 export default function AdminSuggestionsPage() {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [grouped, setGrouped] = useState({});
-  const [sortedDates, setSortedDates] = useState([]);
   const [filters, setFilters] = useState({
     category: '',
     location: '',
@@ -26,65 +32,44 @@ export default function AdminSuggestionsPage() {
     suggest_id: '',
   });
 
-  const buildQuery = useCallback(() => {
-    const params = new URLSearchParams();
-    if (filters.suggest_id) {
-      params.set('suggest_id', String(filters.suggest_id));
-    }
-    if (filters.user_id) {
-      params.set('user_id', String(filters.user_id));
-    }
-    if (filters.category) {
-      params.set('category', filters.category);
-    }
-    if (filters.location) {
-      params.set('location', filters.location);
-    }
-    if (filters.is_answered === 'true' || filters.is_answered === 'false') {
-      params.set('is_answered', filters.is_answered);
-    }
-    const qs = params.toString();
-    return qs ? `/api/suggestions?${qs}` : '/api/suggestions';
-  }, [filters]);
-
-  const fetchSuggestions = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const url = buildQuery();
-      const res = await axiosInstance.get(url);
-      const suggestions = (res?.data?.suggestions ?? res?.data ?? []).map(
-        safeNormalizeSuggestion,
-      );
-
-      const bucket = {};
-      for (const s of suggestions) {
-        const key = formatDateOnly(s.createdAt);
-        if (!bucket[key]) {
-          bucket[key] = [];
-        }
-        bucket[key].push(s);
+  const {
+    data,
+    isLoading: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    ...suggestion.getList({
+      suggestId: filters.suggest_id || undefined,
+      userId: filters.user_id ? Number(filters.user_id) : undefined,
+      category: filters.category || undefined,
+      location: filters.location || undefined,
+      isAnswered:
+        filters.is_answered === 'true' || filters.is_answered === 'false'
+          ? filters.is_answered === 'true'
+          : undefined,
+    }),
+    retry: false,
+  });
+  const error = queryError ? parseError(queryError) : '';
+  const fetchSuggestions = () => refetch();
+  const { grouped, sortedDates } = useMemo(() => {
+    const suggestions = Array.isArray(data?.suggestions)
+      ? data.suggestions.map(safeNormalizeSuggestion)
+      : [];
+    const bucket = {};
+    for (const s of suggestions) {
+      const key = formatDateOnly(s.createdAt);
+      if (!bucket[key]) {
+        bucket[key] = [];
       }
-      Object.keys(bucket).forEach((k) => {
-        bucket[k].sort((a, b) => tsDesc(b.createdAt, a.createdAt));
-      });
-      const keys = Object.keys(bucket).sort(
-        (a, b) => new Date(b) - new Date(a),
-      );
-
-      setGrouped(bucket);
-      setSortedDates(keys);
-    } catch (err) {
-      console.error('건의/신고 목록 불러오기 실패:', err);
-      setError(parseError(err));
-    } finally {
-      setLoading(false);
+      bucket[key].push(s);
     }
-  }, [buildQuery]);
-
-  useEffect(() => {
-    fetchSuggestions();
-  }, [fetchSuggestions]);
+    Object.keys(bucket).forEach((k) => {
+      bucket[k].sort((a, b) => tsDesc(b.createdAt, a.createdAt));
+    });
+    const keys = Object.keys(bucket).sort((a, b) => new Date(b) - new Date(a));
+    return { grouped: bucket, sortedDates: keys };
+  }, [data]);
 
   return (
     <div className="bg-surface-admin p-6 min-h-screen">
@@ -162,7 +147,7 @@ function Filters({ filters, setFilters, onSearch }) {
       <select
         className="border rounded px-3 py-2 text-sm"
         value={filters.is_answered}
-        onChange={onChange('is_answered')}
+        onChange={(e) => onChange('is_answered')(e.target.value)}
       >
         <option value="">전체(답변 여부)</option>
         <option value="false">미답변만</option>
@@ -322,9 +307,51 @@ function SuggestionCard({ item, onRefresh }) {
 }
 
 function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState('');
-  const [items, setItems] = useState([]);
+  const [operationError, setErr] = useState('');
+  const {
+    data,
+    isFetching: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    ...suggestion.getComments(Number(suggestPostId)),
+    enabled: !!suggestPostId,
+    retry: false,
+  });
+  const err = operationError || (queryError ? parseError(queryError) : '');
+  const { mutate: updateComment } = useUpdateSuggestionComment();
+  const { mutate: deleteComment } = useDeleteSuggestionComment();
+
+  const handleUpdateComment = (data) => {
+    updateComment(
+      { suggestPostId: Number(suggestPostId), data },
+      {
+        onSuccess: async () => {
+          await load();
+          setEditingId(null);
+          setDraft('');
+          onChanged?.();
+        },
+        onError: (e) => setErr(parseError(e)),
+        onSettled: () => setSaving(false),
+      },
+    );
+  };
+
+  const handleDeleteComment = (commentId) => {
+    deleteComment(
+      { suggestPostId: Number(suggestPostId), commentId },
+      {
+        onSuccess: async () => {
+          await load();
+          onChanged?.();
+        },
+        onError: (e) => setErr(parseError(e)),
+        onSettled: () => setSaving(false),
+      },
+    );
+  };
+  const previousRefreshKey = useRef(refreshKey);
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
@@ -342,29 +369,22 @@ function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
     at: c?.answered_at || c?.answeredAt || c?.createdAt || c?.created_at || [],
   });
 
+  const arr = Array.isArray(data?.comments) ? data.comments : (data ?? []);
+  const items = Array.isArray(arr) ? arr.map(normalizeComment) : [];
+
   const load = useCallback(async () => {
-    try {
-      setLoading(true);
-      setErr('');
-      const res = await axiosInstance.get('/api/suggestions/comments', {
-        params: { suggest_post_id: suggestPostId },
-      });
-      const arr = Array.isArray(res?.data?.comments)
-        ? res.data.comments
-        : (res?.data ?? []);
-      setItems(arr.map(normalizeComment));
-    } catch (e) {
-      setErr(parseError(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [suggestPostId]);
+    setErr('');
+    await refetch();
+  }, [refetch]);
 
   useEffect(() => {
-    if (!suggestPostId) {
+    if (previousRefreshKey.current === refreshKey) {
       return;
     }
-    load();
+    previousRefreshKey.current = refreshKey;
+    if (suggestPostId) {
+      load();
+    }
   }, [suggestPostId, load, refreshKey]);
 
   const beginEdit = (row) => {
@@ -387,51 +407,29 @@ function AnswerManager({ suggestPostId, refreshKey = 0, onChanged }) {
     }
   };
 
-  const saveEdit = async () => {
+  const saveEdit = () => {
     if (!editingId) {
       return;
     }
     if (!String(draft).trim()) {
       return;
     }
-    try {
-      setSaving(true);
-      await axiosInstance.put('/api/suggestions/comments', {
-        comment_id: editingId,
-        answer_content: draft.trim(),
-      });
-      await load();
-      setEditingId(null);
-      setDraft('');
-      if (typeof onChanged === 'function') {
-        onChanged();
-      }
-    } catch (e) {
-      setErr(parseError(e));
-    } finally {
-      setSaving(false);
-    }
+    setSaving(true);
+    handleUpdateComment({
+      comment_id: editingId,
+      answer_content: draft.trim(),
+    });
   };
 
   const remove = (id) => {
     setDeleteTargetId(id);
   };
 
-  const confirmRemove = async () => {
+  const confirmRemove = () => {
     const id = deleteTargetId;
     setDeleteTargetId(null);
-    try {
-      setSaving(true);
-      await axiosInstance.delete(`/api/suggestions/comments/${id}`);
-      await load();
-      if (typeof onChanged === 'function') {
-        onChanged();
-      }
-    } catch (e) {
-      setErr(parseError(e));
-    } finally {
-      setSaving(false);
-    }
+    setSaving(true);
+    handleDeleteComment(id);
   };
 
   return (

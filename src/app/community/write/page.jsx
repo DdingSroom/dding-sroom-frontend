@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
+import { Input } from '@components/common/input';
 import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 import Textarea from '@components/common/textarea';
 import CommunityHeader from '@components/community/CommunityHeader';
-import { Input } from '@components/common/input';
 
-import axiosInstance from '@api/instance';
+import { useCreateCommunityPost } from '@api/hooks/use-community-mutations';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
 
@@ -38,7 +38,29 @@ export default function WritePostPage() {
   const isDirty = title !== '' || content !== '';
   const { markClean } = useUnsavedChangesGuard(isDirty);
 
-  const handleSubmit = async (e) => {
+  const { mutate: createPost } = useCreateCommunityPost();
+
+  const handleCreatePost = (data) => {
+    createPost(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setErrorMessage(response.error);
+          setShowErrorModal(true);
+          return;
+        }
+        markClean();
+        router.push('/community');
+      },
+      onError: (e) => {
+        console.error('게시글 작성 실패:', e);
+        setErrorMessage('게시글 작성 중 오류가 발생했습니다.');
+        setShowErrorModal(true);
+      },
+      onSettled: () => setIsSubmitting(false),
+    });
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) {
       setErrorMessage('제목을 입력해주세요.');
@@ -52,27 +74,11 @@ export default function WritePostPage() {
     }
 
     setIsSubmitting(true);
-    try {
-      const res = await axiosInstance.post('/api/community-posts', {
-        user_id: userId,
-        title: title.trim(),
-        content: content.trim(),
-        category,
-      });
-      if (res.data.error) {
-        setErrorMessage(res.data.error);
-        setShowErrorModal(true);
-      } else {
-        markClean();
-        router.push('/community');
-      }
-    } catch (e) {
-      console.error('게시글 작성 실패:', e);
-      setErrorMessage('게시글 작성 중 오류가 발생했습니다.');
-      setShowErrorModal(true);
-    } finally {
-      setIsSubmitting(false);
-    }
+    handleCreatePost({
+      title: title.trim(),
+      content: content.trim(),
+      category,
+    });
   };
 
   if (requireLogin) {
