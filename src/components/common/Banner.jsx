@@ -3,12 +3,31 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { Maru, MaruSad } from 'public/static/icons';
 
-import useCrowdingLevel from '@hooks/use-crowding-level';
+import { reservation } from '@api/keys/reservation.key';
+import {
+  CROWDING_REFETCH_INTERVAL_MS,
+  getCrowdingStatus,
+  parseCrowdingCount,
+} from '@utils/crowding';
 
 const Banner = () => {
-  const { text: crowdingText, isUnavailable } = useCrowdingLevel();
+  const {
+    data: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  } = useQuery({
+    ...reservation.getCrowdingLevel(),
+    refetchInterval: CROWDING_REFETCH_INTERVAL_MS,
+    select: (res) => parseCrowdingCount(res?.message),
+  });
+  const { text: crowdingText, isUnavailable } = getCrowdingStatus({
+    count: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  });
   const CrowdingImage = isUnavailable ? MaruSad : Maru;
 
   return (
