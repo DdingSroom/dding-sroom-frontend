@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { jwtDecode } from 'jwt-decode';
 
@@ -10,7 +11,7 @@ import { Input } from '@components/common/input';
 import MyPageHeader from '@components/my/MyPageHeader';
 
 import { verifyEmail, withdrawUser } from '@api/user.api';
-import useAppNavigation from '@hooks/use-app-navigation';
+import { ROUTES } from '@constants/routes';
 import useRequireAuth from '@hooks/use-require-auth';
 import useTokenStore from '@stores/useTokenStore';
 
@@ -35,7 +36,7 @@ export default function CancelAccountStep1() {
 
   const { requireLogin, redirectToLogin } = useRequireAuth();
   const { accessToken } = useTokenStore();
-  const { goToLogin } = useAppNavigation();
+  const router = useRouter();
 
   const commonCodeButtonClass =
     'inline-flex items-center justify-center w-btn-action h-10 ' +
@@ -102,7 +103,7 @@ export default function CancelAccountStep1() {
 
   const handleWithdrawCompleteConfirm = () => {
     setWithdrawComplete(false);
-    goToLogin();
+    router.push(ROUTES.LOGIN);
   };
 
   return (
