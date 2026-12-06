@@ -1,16 +1,16 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 
+import { useUpdateRoomStatus } from '@api/hooks/use-admin-mutations';
 import { admin } from '@api/keys/admin.key';
 import { ADMIN_ROLE } from '@constants/auth';
 import { STUDYROOM_IMAGE_SRC } from '@constants/images';
 import { ROOMS } from '@constants/rooms';
 import useAuthReady from '@hooks/useAuthReady';
-import { updateRoomStatus } from '@api/admin.api';
 
 // 배지(상태표시)
 const BADGE_BY_STATUS = {
@@ -37,7 +37,6 @@ const normalizeStatus = (v) => {
 export default function RoomsManagePage() {
   const { authReady, accessToken, role } = useAuthReady();
   const adminEnabled = authReady && !!accessToken && role === ADMIN_ROLE;
-  const queryClient = useQueryClient();
 
   const [pendingStatusChange, setPendingStatusChange] = useState(null);
   const [alertMessage, setAlertMessage] = useState('');
@@ -72,26 +71,7 @@ export default function RoomsManagePage() {
     mutate: changeRoomStatus,
     isPending: isStatusPending,
     variables: savingVars,
-  } = useMutation({
-    mutationFn: ({ roomId, newStatus }) => updateRoomStatus(roomId, newStatus),
-    onSuccess: (_data, { roomId, newStatus }) => {
-      queryClient.invalidateQueries({
-        queryKey: admin.admin.rooms._def,
-      });
-      setAlertMessage(
-        `${rooms[roomId]?.name ?? `스터디룸 ${roomId}`}이(가) ${STATUS_LABELS[newStatus]} 상태로 변경되었습니다.`,
-      );
-    },
-    onError: (e) => {
-      console.error('상태 변경 실패:', e);
-      const status = e?.response?.status;
-      setAlertMessage(
-        e?.response?.data?.message ||
-          e?.response?.data?.error ||
-          (status ? `요청 실패 (HTTP ${status})` : '상태 변경에 실패했습니다.'),
-      );
-    },
-  });
+  } = useUpdateRoomStatus();
 
   const handleStatusChange = useCallback(
     (roomId, newStatus) => {
@@ -110,7 +90,27 @@ export default function RoomsManagePage() {
     if (!roomId) {
       return;
     }
-    changeRoomStatus({ roomId, newStatus });
+    changeRoomStatus(
+      { roomId, newStatus },
+      {
+        onSuccess: () => {
+          setAlertMessage(
+            `${rooms[roomId]?.name ?? `스터디룸 ${roomId}`}이(가) ${STATUS_LABELS[newStatus]} 상태로 변경되었습니다.`,
+          );
+        },
+        onError: (e) => {
+          console.error('상태 변경 실패:', e);
+          const status = e?.response?.status;
+          setAlertMessage(
+            e?.response?.data?.message ||
+              e?.response?.data?.error ||
+              (status
+                ? `요청 실패 (HTTP ${status})`
+                : '상태 변경에 실패했습니다.'),
+          );
+        },
+      },
+    );
   };
 
   if (loading) {
