@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import ReservationItem from '@components/admin/ReservationItem';
 import BasicModal from '@components/common/basic-modal';
 
-import { updateUserRole } from '@api/admin.api';
+import { useUpdateUserRole } from '@api/hooks/use-admin-mutations';
 import { admin } from '@api/keys/admin.key';
 import { ADMIN_ROLE } from '@constants/auth';
 import useAppNavigation from '@hooks/use-app-navigation';
@@ -42,7 +42,6 @@ export default function UserDetailPage() {
 
   const { authReady, accessToken, userId: myUserId, role } = useAuthReady();
   const adminEnabled = authReady && !!accessToken && role === ADMIN_ROLE;
-  const queryClient = useQueryClient();
 
   const numericUserId = Number(userId);
   const hasValidUserId = userId != null && !Number.isNaN(numericUserId);
@@ -81,29 +80,25 @@ export default function UserDetailPage() {
   const nextRoleLabel = nextRole === ADMIN_ROLE ? '관리자' : '일반 사용자';
   const isSelf = String(myUserId) === String(userId);
 
-  const { mutate: changeRole, isPending: isRolePending } = useMutation({
-    mutationFn: () => updateUserRole(numericUserId, nextRole),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: admin.admin.users.getAll().queryKey,
-      });
-      queryClient.invalidateQueries({
-        queryKey: admin.admin.users.getById(numericUserId).queryKey,
-      });
-      setAlertMessage(`권한이 ${nextRoleLabel}로 변경되었습니다.`);
-    },
-    onError: (error) => {
-      console.error('사용자 권한 변경 실패:', error);
-      setAlertMessage(
-        error?.response?.data?.message || '권한 변경에 실패했습니다.',
-      );
-    },
-  });
+  const { mutate: changeRole, isPending: isRolePending } = useUpdateUserRole();
 
   const confirmRoleChange = () => {
     setShowRoleConfirm(false);
     if (!isRolePending) {
-      changeRole();
+      changeRole(
+        { userId: numericUserId, role: nextRole },
+        {
+          onSuccess: () => {
+            setAlertMessage(`권한이 ${nextRoleLabel}로 변경되었습니다.`);
+          },
+          onError: (error) => {
+            console.error('사용자 권한 변경 실패:', error);
+            setAlertMessage(
+              error?.response?.data?.message || '권한 변경에 실패했습니다.',
+            );
+          },
+        },
+      );
     }
   };
 
