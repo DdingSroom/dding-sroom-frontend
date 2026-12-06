@@ -1,15 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Maru, MaruSad } from 'public/static/icons';
 
 import BasicModal from '@components/common/basic-modal';
 
 import axiosInstance from '@api/instance';
+import { reservation } from '@api/keys/reservation.key';
 import { STUDYROOM_IMAGE_SRC } from '@constants/images';
-import useCrowdingLevel from '@hooks/use-crowding-level';
 import useReservationStore from '@stores/useReservationStore';
 import useTokenStore from '@stores/useTokenStore';
+import {
+  CROWDING_REFETCH_INTERVAL_MS,
+  getCrowdingStatus,
+  parseCrowdingCount,
+} from '@utils/crowding';
 
 const AfterLoginBanner = () => {
   const [openReservationId, setOpenReservationId] = useState(null);
@@ -19,7 +25,20 @@ const AfterLoginBanner = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const { userReservations, setUserReservations, fetchAllReservedTimes } =
     useReservationStore();
-  const { text: crowdingText, isUnavailable } = useCrowdingLevel();
+  const {
+    data: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  } = useQuery({
+    ...reservation.getCrowdingLevel(),
+    refetchInterval: CROWDING_REFETCH_INTERVAL_MS,
+    select: (res) => parseCrowdingCount(res?.message),
+  });
+  const { text: crowdingText, isUnavailable } = getCrowdingStatus({
+    count: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  });
   const CrowdingImage = isUnavailable ? MaruSad : Maru;
 
   const parseDate = (raw) => {
