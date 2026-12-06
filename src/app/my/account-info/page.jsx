@@ -12,7 +12,6 @@ import MyPageHeader from '@components/my/MyPageHeader';
 
 import { changeUsername } from '@api/user.api';
 import { ROUTES } from '@constants/routes';
-import useAppNavigation from '@hooks/use-app-navigation';
 import useRequireAuth from '@hooks/use-require-auth';
 import { logout } from '@shared/api/auth';
 
@@ -37,7 +36,6 @@ export default function AccountInfo() {
 
   const { clearTokens, accessToken } = useTokenStore();
   const { authReady, requireLogin, redirectToLogin } = useRequireAuth();
-  const { redirectToLoginHard } = useAppNavigation();
 
   const getDecodedUserInfo = useCallback(() => {
     try {
@@ -123,7 +121,7 @@ export default function AccountInfo() {
 
   const handleLogoutConfirm = () => {
     setShowLogoutModal(false);
-    redirectToLoginHard();
+    window.location.href = ROUTES.LOGIN;
   };
 
   return (
