@@ -34,37 +34,11 @@ function BottomSafeSpacer({ height = 64 }) {
 const bytesToMB = (bytes) => (bytes / (1024 * 1024)).toFixed(1);
 
 export default function SuggestPage() {
-  // const router = useRouter();
-
   const { userId } = useTokenStore();
   const [category, setCategory] = useState(categories[0].value);
   const [place, setPlace] = useState(places[0].value);
-  const { mutate: createSuggestionMutation } = useCreateSuggestion();
-  const handleCreateSuggestion = (data) => {
-    createSuggestionMutation(data, {
-      onSuccess: async (response) => {
-        console.log('응답 데이터: ', response); // (서버 수정 필요) 응답 데이터에 suggestionID가 없는채로 전송.
-        const suggestionId = extractSuggestionId(response);
-        if (files.length > 0) {
-          await uploadAllImages(suggestionId);
-        }
-        setSuccessMsg('건의가 정상적으로 접수되었어요.');
-        setTitle('');
-        setContent('');
-        setFiles([]);
-        setUploadProgress({});
-      },
-      onError: (err, payload) => {
-        console.error('[POST /api/suggestions] failed', {
-          status: err?.response?.status,
-          data: err?.response?.data,
-          payload,
-        });
-        setErrorMsg(parseError(err));
-      },
-      onSettled: () => setSubmitting(false),
-    });
-  };
+  const { mutateAsync: createSuggestionMutation } = useCreateSuggestion();
+
   const { refetch: refetchSuggestions } = useQuery({
     ...suggestion.getList({ category, location: place }),
     enabled: false,
@@ -137,7 +111,7 @@ export default function SuggestPage() {
   async function fetchLatestSuggestionId() {
     try {
       const res = await refetchSuggestions({ throwOnError: true });
-      console.log(res);
+
       const list = Array.isArray(res?.data?.suggestions)
         ? res.data.suggestions
         : Array.isArray(res?.data)
@@ -287,7 +261,7 @@ export default function SuggestPage() {
     return results;
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
@@ -302,13 +276,36 @@ export default function SuggestPage() {
       return setErrorMsg('내용을 입력해 주세요.');
     }
 
-    setSubmitting(true);
-    handleCreateSuggestion({
+    const payload = {
       suggest_title: title.trim(),
       suggest_content: content.trim(),
       category: String(category).trim(),
       location: place,
-    });
+    };
+
+    setSubmitting(true);
+    try {
+      const response = await createSuggestionMutation(payload);
+      // (서버 수정 필요) 응답 데이터에 suggestionID가 없는채로 전송.
+      const suggestionId = extractSuggestionId(response);
+      if (files.length > 0) {
+        await uploadAllImages(suggestionId);
+      }
+      setSuccessMsg('건의가 정상적으로 접수되었어요.');
+      setTitle('');
+      setContent('');
+      setFiles([]);
+      setUploadProgress({});
+    } catch (err) {
+      console.error('[POST /api/suggestions] failed', {
+        status: err?.response?.status,
+        data: err?.response?.data,
+        payload,
+      });
+      setErrorMsg(parseError(err));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
