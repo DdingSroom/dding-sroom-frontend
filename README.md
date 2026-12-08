@@ -1,182 +1,276 @@
-# 🏫 dding-sroom-frontend
+> 🏆 **2025 명지대학교 창의적 SW 프로그램 경진대회 장려상 수상작**
+> 
 
-[2025-MJU] 명지대학교 학생회관 4층 스터디룸 대여 서비스 - **띵스룸 (Frontend)**
+# 🏫 띵스룸 (DdingsRoom)
 
-🏆 2025 명지대학교 창의적 SW 프로그램 경진대회 장려상 수상작
-
----
 
 ## 1. 서비스 개요
 
-> **띵스룸(DdingsRoom)**  
-> 명지대학교 학생회관 4층에 위치한 **1~5번 스터디룸을 쉽고 편리하게 예약**할 수 있도록 개발된 스터디룸 대여/관리 서비스입니다.
+**띵스룸(DdingsRoom)** 은 명지대학교 학생회관 4층의 1-5번 스터디룸과 1-4번 휴게공간을 예약하고 관리할 수 있도록 개발된 웹 서비스입니다.
 
-- 기존 **도서관 스터디룸 예약 앱**과 유사한 UI/UX 및 프로세스를 반영
-- 학생회관에서도 도서관과 동일한 방식으로 예약 가능
-- 예약 시스템을 통해 **공정한 사용 환경** 보장
-- **2025년 8월 17일 ~ 8월 31일 시범 운영**을 거쳐, 명지대학교 **학생지원팀의 승인 하에 9월 1일부터 학교 공식 시스템으로 운영 중**
+2025년 8월 17일부터 8월 31일까지 시범 운영을 거쳐, **학생지원팀의 공식 승인을 받아 2025년 9월 1일부터 학교 공식 예약 시스템으로 운영되고 있습니다.**
 
----
+<p align="center">
+  <img
+    width="80%"
+    alt="명지대학교 학생회관 4층 스터디룸 전경"
+    src="https://github.com/user-attachments/assets/c4da3108-fce8-4652-9542-9191773761a4"
+  />
+</p>
 
-## 2. 기존 문제점과 한계
 
-자유롭게 드나들 수 있었던 기존 ‘학생회관 스터디룸’에서는 다음과 같은 문제가 존재
+### 🏫 서비스 운영 현황
 
-| 문제점                  | 상세 내용                                                  |
-| ----------------------- | ---------------------------------------------------------- |
-| 장시간 자리 차지        | 일부 사용자가 장시간 자리를 차지해 대다수 학생이 사용 불가 |
-| 음식물 섭취 & 정리 미흡 | 음식물 섭취 후 뒷정리 부족 → 위생 저하                     |
-| 짐을 두고 방치          | 개인이 짐을 두고 장기간 독점 사용 → 공정성 저해            |
+- **공식 서비스:** [띵스룸 바로가기](https://www.ddingsroom.com)
+- **시범 운영:** 2025.08.17 ~ 2025.08.31
+- **정식 운영:** 2025.09.01 ~ 현재
+- **운영 및 유지보수:** **서비스 내 사용자 건의사항** 과 **학생지원팀과의 정기 미팅** 을 통해 양 측의 개선 요구사항 파악 및 반영하여 **지속적 개선 진행 중**
 
----
+### 📊 운영 성과
 
-## 3. 띵스룸이 제시한 해결책
+| 누적 가입자 | 누적 예약 건수 | 누적 웹사이트 조회 수 |
+| :---: | :---: | :---: |
+| **2,000+** | **14,000+** | **150,000+** |
 
-띵스룸은 **도서관 앱 수준의 스마트한 예약 시스템**을 학생회관에 그대로 도입
+_2026년 11월 기준_
 
-- **명확한 예약 시스템 도입**  
-  예약 없이는 사용 불가 → 모든 학생이 동등하게 이용
-- **시간별 사용 관리**  
-  예약 시간 준수 → 불필요한 독점 방지
-- **예약 내역 기반 관리**  
-  사용 내역 및 시간 확인·조정 가능
-- **건의하기 기능**  
-  보드마카 부족·위생 문제 등 불편사항을 쉽게 전달  
-  사용자 의견 기반 개선 가능
+### 📰 언론 보도 및 공식 소개
 
----
+띵스룸의 학교 공식 서비스 도입 및 개발, 운영 사례가 명지대학교 공식 홈페이지와 주요 언론에 소개되었습니다.
 
-## 4. 주요 기능 소개
+| 매체 | 관련 기사 |
+| --- | --- |
+| **명지대학교** | [공식 홈페이지 소개글 보기](https://mju.ac.kr/mjukr/303/subview.do?enc=Zm5jdDF8QEB8JTJGYmJzJTJGbWp1a3IlMkYxNjclMkYyMzE4MzIlMkZhcnRjbFZpZXcuZG8lM0Y%3D) |
+| **중앙일보** | [기사 보기](https://www.joongang.co.kr/article/25428010) |
+| **한국대학신문** | [기사 보기](https://news.unn.net/news/articleView.html?idxno=592501) |
+| **조선일보** | [기사 보기](https://lifenlearning.chosun.com/pan/site/data/html_dir/2026/05/13/2026051302886.html) |
+| **에듀동아** | [기사 보기](https://edu.donga.com/news/articleView.html?idxno=107512) |
 
-### 🔑 회원가입
+<br />
 
-학교 이메일(@mju.ac.kr) 인증 → 비밀번호/닉네임 설정 → 개인정보 처리방침 동의 후 완료  
-<img width="335" height="718" alt="Image" src="https://github.com/user-attachments/assets/ddb82cd8-4561-4ffa-b150-13dc0d649de7" />
-<img width="336" height="721" alt="Image" src="https://github.com/user-attachments/assets/25d1783e-b0d4-4d2d-83af-d5f35e18d619" />
-<img width="333" height="719" alt="Image" src="https://github.com/user-attachments/assets/3f4296ce-1c61-4647-aa02-130489e5d6c3" />
-<img width="334" height="720" alt="Image" src="https://github.com/user-attachments/assets/250b1ed7-39c5-49ca-a6f8-d42c0e3b07a0" />
+## 2. 문제 정의 및 해결 방안
 
----
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/6bf22931-ca92-4fb0-9fcc-75d0a9a1ba52"
+    width="80%"
+    alt="기존 스터디룸 이용의 문제점: 장시간 공간 점유, 음식물 섭취와 정리 미흡, 개인 물품 방치, 이용 현황 파악의 어려움"
+  />
+</p>
 
-### 🔓 로그인
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/55bab86b-3409-46a4-9af8-d456258cf3e9"
+    width="80%"
+    alt="예약 기반 공간 이용, 이용 시간과 연속 예약 제한, 예약 기반 운영 관리, 불편사항 접수와 개선"
+  />
+</p>
 
-가입한 이메일/비밀번호 입력 후 로그인 → 홈으로 이동  
-<img width="335" height="718" alt="Image" src="https://github.com/user-attachments/assets/ebf659c5-3aa3-4d9d-9b13-289eca7b18ee" />
+<br />
 
----
+## 3. 주요 기능 소개
 
 ### 🗓️ 예약하기
 
-오늘/내일 탭에서 원하는 방과 시간 선택 → 예약 단위: 1~2시간 → 연속 예약 제한  
-<img width="333" height="720" alt="Image" src="https://github.com/user-attachments/assets/f760e7f1-2f1a-4e59-8c4c-d96ea33e254a" />
-<img width="333" height="718" alt="Image" src="https://github.com/user-attachments/assets/16d89973-aaa6-441b-b66a-397b1b689e55" />
-<img width="332" height="722" alt="Image" src="https://github.com/user-attachments/assets/16c5ec69-82e2-4456-b01e-6572c01a0216" />
-<img width="332" height="717" alt="Image" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
+오늘 또는 내일의 예약 현황을 확인하고, 원하는 스터디룸과 시간을 선택해 예약할 수 있습니다.
 
----
+- **예약 날짜:** 오늘 또는 내일 선택
+- **이용 시간:** 1시간 또는 2시간 선택
+- **예약 제한:** 동일한 스터디룸에서 연속된 시간대 예약 불가
+- **예약 관리:** 내 예약 내역 조회 및 취소
 
-### 👤 마이페이지
+<details>
+<summary>📸 예약 화면 보기</summary>
 
-내 예약 내역 확인 및 취소, 닉네임/비밀번호 변경, 로그아웃/회원탈퇴  
-<img width="333" height="718" alt="Image" src="https://github.com/user-attachments/assets/bf173927-d1f6-46ec-bb0d-40e211c7c91c" />
-<img width="334" height="719" alt="Image" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
-<img width="333" height="718" alt="Image" src="https://github.com/user-attachments/assets/60c96de6-5fb1-4bfa-b860-96a3aeb4390e" />
-<img width="333" height="721" alt="Image" src="https://github.com/user-attachments/assets/4f2126b7-4528-4386-88e1-b2e1c47cf4c4" />
-<img width="331" height="716" alt="Image" src="https://github.com/user-attachments/assets/329d94d1-afe4-4a32-9112-afa6faa7f03a" />
-<img width="332" height="721" alt="image" src="https://github.com/user-attachments/assets/4561db55-3b0f-4d71-ba56-fece032c62d2" />
-<img width="333" height="721" alt="Image" src="https://github.com/user-attachments/assets/0d696082-e95a-48c2-9a87-ca994ee4a228" />
+<p align="center">
+  <img width="19%" alt="예약 화면 1" src="https://github.com/user-attachments/assets/f760e7f1-2f1a-4e59-8c4c-d96ea33e254a" />
+  <img width="19%" alt="예약 화면 2" src="https://github.com/user-attachments/assets/16d89973-aaa6-441b-b66a-397b1b689e55" />
+  <img width="19%" alt="예약 화면 3" src="https://github.com/user-attachments/assets/16c5ec69-82e2-4456-b01e-6572c01a0216" />
+  <img width="19%" alt="예약 화면 4" src="https://github.com/user-attachments/assets/0cc34f68-57a9-43da-a917-47abb1363de1" />
+  <img width="19%" alt="예약 내역 조회 화면" src="https://github.com/user-attachments/assets/109e7e39-4bb2-4d83-888d-d0bb8847fb13" />
+</p>
 
----
+</details>
 
-### 🔓 비밀번호 재설정
+### 👀 기타 기능
 
-학교 이메일(@mju.ac.kr) 인증 → 비밀번호 재설정 → 완료  
-<img width="335" height="719" alt="Image" src="https://github.com/user-attachments/assets/bb61cf46-1bd9-4a96-8bf4-3c59a39b7f71" />
-<img width="333" height="719" alt="Image" src="https://github.com/user-attachments/assets/42424af8-ad48-4b52-b07e-56723da9198b" />
+| 기능 | 설명 |
+| --- | --- |
+| 회원가입 및 로그인 | 학교 이메일 인증을 통한 가입 및 로그인 |
+| 마이페이지 | 내 예약 내역 조회 및 취소, 계정 정보 관리 |
+| 비밀번호 재설정 | 학교 이메일 인증 후 비밀번호 변경 |
+| 커뮤니티 | 질문, 답변 및 공간 이용 후기 공유 |
+| 건의하기 | 공간 이용 중 발생한 불편사항과 개선 의견 전달 |
+| 공지사항 | 학생지원팀의 공간 이용 안내 및 공지 확인 |
+| 관리자 페이지 | 예약 현황, 사용자, 건의사항 및 공지사항 관리 |
 
----
+<br />
 
-### 💬 커뮤니티
+## 4. 유저 플로우 (User Flow)
 
-자유글, 질문/답변, 공간 후기 공유  
-<img width="334" height="718" alt="Image" src="https://github.com/user-attachments/assets/49d8b220-6a0a-4439-af5f-9b8c64d3d5da" />
-<img width="334" height="721" alt="Image" src="https://github.com/user-attachments/assets/7ff79cb9-72dd-480f-98a3-4516025f8e87" />
-<img width="332" height="721" alt="Image" src="https://github.com/user-attachments/assets/6bee850f-3f9c-4b57-90ba-62fe5424bcd0" />
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/790b56b9-de39-4e4a-b6dc-aca92b29f124"
+    width="80%"
+    alt="학생 유저 플로우"
+  />
+</p>
 
----
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/fdd2364b-6337-4739-96c7-00b2a7941f52"
+    width="80%"
+    alt="학생지원팀 유저 플로우"
+  />
+</p>
 
-### 📝 건의하기
+<br />
 
-스터디룸 내 불편사항(위생, 보드마카 부족 등)을 간편하게 전달  
-<img width="332" height="720" alt="Image" src="https://github.com/user-attachments/assets/9f0e3127-686a-4a04-82a6-b66293ac8dd1" />
-<img width="333" height="720" alt="image" src="https://github.com/user-attachments/assets/84d30c69-aeb6-43b9-a9af-56cfbc24c4e3" />
+## 5. 예약 정책
 
----
+- **✍️ 예약 신청:** 학생 개인 계정으로 스터디룸 예약 가능
+- **⏰ 이용 시간:** 예약 1건당 1시간 또는 2시간 선택 가능
+- **⛔️ 연속 예약 제한:** 동일한 스터디룸에서 연속된 시간대 예약 불가
+- **📆 예약 가능 날짜:** 당일과 다음 날
 
-### 📢 공지사항
-
-관리자(학생지원팀)가 등록한 공지가 실시간으로 사용자 화면에 반영  
-<img width="336" height="721" alt="Image" src="https://github.com/user-attachments/assets/1d7e6676-9a63-4b44-b4fd-8b308301ed2d" />
-
----
-
-### 🛠️ 관리자 페이지
-
-학생지원팀 전용 페이지 → 예약 현황, 유저 관리, 건의사항 확인, 공지 등록 가능  
-<img width="1440" height="812" alt="image" src="https://github.com/user-attachments/assets/b25b72ad-140e-4e00-bb0b-b89bd96607da" />
-<img width="1440" height="813" alt="image" src="https://github.com/user-attachments/assets/98b59874-7e14-40f6-a08f-a4184905be49" />
-<img width="1440" height="812" alt="image" src="https://github.com/user-attachments/assets/627f7453-a393-4c7b-9733-1103e688406e" />
-<img width="1439" height="811" alt="image" src="https://github.com/user-attachments/assets/614628b2-9b46-4b95-8f72-0371f7b0e55b" />
-<img width="1440" height="813" alt="image" src="https://github.com/user-attachments/assets/8f4123c8-32b9-47a3-a86e-8f43cd2aabaf" />
-<img width="1440" height="812" alt="image" src="https://github.com/user-attachments/assets/d18fc9f8-7d30-4eb4-8287-2470c42220df" />
-<img width="1439" height="812" alt="image" src="https://github.com/user-attachments/assets/8346bcd0-a926-4b81-8150-f4f85032241b" />
-<img width="1440" height="813" alt="image" src="https://github.com/user-attachments/assets/3ed3a791-a1e5-4d8b-9a37-dd0a13682a2e" />
-
----
-
-## 5. 예약 프로세스
-
-- 학생 1명이 스터디룸을 예약 가능
-- 예약 단위: **1시간 또는 2시간**
-- 동일 룸에서 연속 예약 불가
-- 예약 가능 범위: **당일 및 익일**
-
----
+<br />
 
 ## 6. 기술 스택 (Frontend)
 
-- **Framework:** ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-- **Language:** ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-- **State Management:** ![Zustand](https://img.shields.io/badge/Zustand-764ABC?style=for-the-badge&logo=react&logoColor=white)
-- **Styling:** ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-- **Deploy:** ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+| Category | Stack |
+| --- | --- |
+| **Framework** | ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) |
+| **Language** | ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) |
+| **Client State** | ![Zustand](https://img.shields.io/badge/Zustand-443E38?style=for-the-badge&logoColor=white) |
+| **Server State** | ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white) |
+| **HTTP Client** | ![Axios](https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge&logo=axios&logoColor=white) |
+| **Styling** | ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white) |
+| **Code Quality** | ![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white) ![Prettier](https://img.shields.io/badge/Prettier-1A2C34?style=for-the-badge&logo=prettier&logoColor=F7B93E) |
+| **Package Manager** | ![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white) |
+| **Monitoring** | ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white) |
+| **Analytics** | ![Google Analytics](https://img.shields.io/badge/Google_Analytics-E37400?style=for-the-badge&logo=googleanalytics&logoColor=white) |
+| **CI/CD** | ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white) |
 
----
+<br />
 
-## 7. 프로젝트 배포 및 링크
+## 7. 시스템 아키텍처 (System Architecture)
 
-- 공식 서비스 페이지: [https://www.ddingsroom.com/](https://www.ddingsroom.com/)
-- 운영 현황: **2025년 8월 17일 ~ 8월 31일 시범 운영 완료 후, 9월 1일부터 공식 운영 중**
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/9ffb0907-a32a-4ce4-9572-548fa9f33277"
+    width="80%"
+    alt="DdingsRoom System Architecture"
+  />
+</p>
 
----
+- **Next.js App Router** 기반 사용자 서비스, 관리자 백오피스 구성 및 **Zustand,** **TanStack Query** 활용 클라이언트/서버 상태 분리
 
-## 8. 향후 계획 (Frontend)
+- **Axios Interceptor,**  **Next.js Rewrite** 활용 인증, API 요청 관리 및 **GitHub Actions,** **Vercel** 통한 코드 검증 및 배포 환경 구성
 
-1. 서비스 내 **건의하기 기능** 및 **띵스룸 공식 이메일**을 통해 들어오는 사용자 요구사항과 학생지원팀의 요청을 상시 확인하고 반영하여 서비스 디벨롭
-2. **Typescript로 마이그레이션** 진행 → 코드 안정성과 유지보수성 강화
+- **Sentry** , **Google Analytics** 활용 서비스 오류 모니터링 및 사용자 이용 현황 분석
 
----
+<br />
 
-## 👥 팀원 소개
+## 8. 팀원 소개
 
-| 역할               | 이름   | GitHub                                            |
-| ------------------ | ------ | ------------------------------------------------- |
-| 📋 Product Manager | 정유진 | [GitHub 바로가기](https://github.com/hello-yujin) |
-| 📋 Product Manager | 최은택 | [GitHub 바로가기](https://github.com/euntaek4187) |
-| 🌐 Frontend        | 정유진 | [GitHub 바로가기](https://github.com/hello-yujin) |
-| 🔧 Backend         | 최은택 | [GitHub 바로가기](https://github.com/euntaek4187) |
-| 🔧 Backend         | 정경훈 | [GitHub 바로가기](https://github.com/agi040922)   |
-| 🔧 Backend         | 김예본 | [GitHub 바로가기](https://github.com/kyb65)       |
-| 🔧 Backend         | 최진원 | [GitHub 바로가기](https://github.com/jinwon0107)  |
+### 🌱 1차
 
----
+<table>
+<thead>
+<tr>
+<th>정유진</th>
+<th>최은택</th>
+<th>정경훈</th>
+<th>김예본</th>
+<th>최진원</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">
+<a href="https://github.com/u-zzn">
+<img src="https://github.com/u-zzn.png" width="100" alt="정유진 GitHub 프로필" /><br />
+<b>@u-zzn</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/euntaek4187">
+<img src="https://github.com/euntaek4187.png" width="100" alt="최은택 GitHub 프로필" /><br />
+<b>@euntaek4187</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/agi040922">
+<img src="https://github.com/agi040922.png" width="100" alt="정경훈 GitHub 프로필" /><br />
+<b>@agi040922</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/kyb65">
+<img src="https://github.com/kyb65.png" width="100" alt="김예본 GitHub 프로필" /><br />
+<b>@kyb65</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/jinwon0107">
+<img src="https://github.com/jinwon0107.png" width="100" alt="최진원 GitHub 프로필" /><br />
+<b>@jinwon0107</b>
+</a>
+</td>
+</tr>
+<tr>
+<td align="center">📋 PM / 🌐 Frontend</td>
+<td align="center">📋 PM / 🔧 Backend</td>
+<td align="center">🔧 Backend</td>
+<td align="center">🔧 Backend</td>
+<td align="center">🔧 Backend</td>
+</tr>
+</tbody>
+</table>
+
+### 🏗️ 2차
+
+<table>
+<thead>
+<tr>
+<th>정유진</th>
+<th>오수빈</th>
+<th>박소현</th>
+<th>최은택</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="center">
+<a href="https://github.com/u-zzn">
+<img src="https://github.com/u-zzn.png" width="100" alt="정유진 GitHub 프로필" /><br />
+<b>@u-zzn</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/odukong">
+<img src="https://github.com/odukong.png" width="100" alt="오수빈 GitHub 프로필" /><br />
+<b>@odukong</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/Sohyunnnn">
+<img src="https://github.com/Sohyunnnn.png" width="100" alt="박소현 GitHub 프로필" /><br />
+<b>@Sohyunnnn</b>
+</a>
+</td>
+<td align="center">
+<a href="https://github.com/euntaek4187">
+<img src="https://github.com/euntaek4187.png" width="100" alt="최은택 GitHub 프로필" /><br />
+<b>@euntaek4187</b>
+</a>
+</td>
+</tr>
+<tr>
+<td align="center">👑 Lead / 🌐 Frontend</td>
+<td align="center">🌐 Frontend</td>
+<td align="center">🌐 Frontend</td>
+<td align="center">🔧 Backend</td>
+</tr>
+</tbody>
+</table>

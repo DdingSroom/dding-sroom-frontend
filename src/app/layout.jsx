@@ -1,6 +1,7 @@
 import './globals.css';
 
 import Script from 'next/script';
+import QueryProvider from '@providers/query-provider';
 
 import NavigationGuardProvider from '@components/common/navigation-guard/navigation-guard-provider';
 import LayoutWrapper from '@components/layout/LayoutWrapper';
