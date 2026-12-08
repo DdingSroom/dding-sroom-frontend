@@ -88,7 +88,7 @@ export default function CommunityPage() {
   if (requireLogin) {
     return (
       <div className="min-h-screen bg-surface-muted flex flex-col">
-        <CommunityHeader showSearch />
+        <CommunityHeader showBackButton={false} />
         <BasicModal
           isOpen={requireLogin}
           onClose={redirectToLogin}
@@ -104,7 +104,7 @@ export default function CommunityPage() {
 
   return (
     <div className="min-h-screen bg-surface-muted flex flex-col">
-      <CommunityHeader showSearch />
+      <CommunityHeader showBackButton={false} />
 
       {/* 상단 카테고리 탭 */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
