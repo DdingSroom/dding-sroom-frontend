@@ -1,14 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Maru } from 'public/static/icons';
+import { useQuery } from '@tanstack/react-query';
+import { Maru, MaruSad } from 'public/static/icons';
 
 import BasicModal from '@components/common/basic-modal';
 
 import axiosInstance from '@api/instance';
+import { reservation } from '@api/keys/reservation.key';
 import { STUDYROOM_IMAGE_SRC } from '@constants/images';
 import useReservationStore from '@stores/useReservationStore';
 import useTokenStore from '@stores/useTokenStore';
+import {
+  CROWDING_REFETCH_INTERVAL_MS,
+  getCrowdingStatus,
+  parseCrowdingCount,
+} from '@utils/crowding';
 
 const AfterLoginBanner = () => {
   const [openReservationId, setOpenReservationId] = useState(null);
@@ -18,6 +25,21 @@ const AfterLoginBanner = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const { userReservations, setUserReservations, fetchAllReservedTimes } =
     useReservationStore();
+  const {
+    data: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  } = useQuery({
+    ...reservation.getCrowdingLevel(),
+    refetchInterval: CROWDING_REFETCH_INTERVAL_MS,
+    select: (res) => parseCrowdingCount(res?.message),
+  });
+  const { text: crowdingText, isUnavailable } = getCrowdingStatus({
+    count: crowdingCount,
+    isPending: isCrowdingPending,
+    isError: isCrowdingError,
+  });
+  const CrowdingImage = isUnavailable ? MaruSad : Maru;
 
   const parseDate = (raw) => {
     if (!raw) {
@@ -105,12 +127,13 @@ const AfterLoginBanner = () => {
             오늘의 혼잡도
           </div>
           <div className="text-2xl sm:text-3xl md:text-4xl text-brand font-black whitespace-nowrap overflow-hidden">
-            여유로움
+            {crowdingText}
           </div>
         </div>
-        <div className="flex justify-end items-end">
-          <Maru alt="maru" className="opacity-90" />
-        </div>
+        <CrowdingImage
+          alt="maru"
+          className="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 w-16 h-16 sm:w-24 sm:h-24 object-contain opacity-90"
+        />
       </div>
 
       {/* 예약 내역 박스 */}
