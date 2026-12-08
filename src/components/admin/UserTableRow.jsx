@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 
-import { admin } from '@api/keys/admin.key';
 import { updateUserStatus } from '@api/admin.api';
-import useAppNavigation from '@hooks/use-app-navigation';
+import { admin } from '@api/keys/admin.key';
+import { ROUTES } from '@constants/routes';
 
 export default function UserTableRow({ user }) {
-  const { goToUserDetail } = useAppNavigation();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [showStatusConfirm, setShowStatusConfirm] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
@@ -39,7 +40,7 @@ export default function UserTableRow({ user }) {
   });
 
   const handleDetailClick = () => {
-    goToUserDetail(user.id);
+    router.push(ROUTES.ADMIN_USER_DETAIL(user.id));
   };
 
   const handleStatusToggle = () => {

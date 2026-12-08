@@ -1,5 +1,5 @@
-import { ADMIN_API_ENDPOINTS } from '@api/endpoints';
 import { api } from '@shared/api/api';
+import { ADMIN_API_ENDPOINTS } from '@shared/api/endpoints';
 
 import type { ApiPaths, ApiSchemas } from '../types/api';
 
