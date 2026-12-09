@@ -5,7 +5,6 @@ import QueryProvider from '@providers/query-provider';
 
 import NavigationGuardProvider from '@components/common/navigation-guard/navigation-guard-provider';
 import LayoutWrapper from '@components/layout/LayoutWrapper';
-import QueryProvider from '@providers/query-provider';
 
 export const metadata = {
   metadataBase: new URL('https://ddingsroom.com'),
