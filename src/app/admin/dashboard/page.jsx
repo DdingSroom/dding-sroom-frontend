@@ -8,6 +8,7 @@ import ReservationCard from '@components/admin/ReservationCard';
 
 import axiosInstance from '@api/instance';
 import { admin } from '@api/keys/admin.key';
+import { community } from '@api/keys/community.key';
 import { ADMIN_ROLE } from '@constants/auth';
 import { STUDYROOM_IMAGE_SRC } from '@constants/images';
 import { ROUTES } from '@constants/routes';
@@ -23,7 +24,6 @@ export default function AdminDashboard() {
   const router = useRouter();
   const { authReady, accessToken, role } = useAuthReady();
   const adminEnabled = authReady && !!accessToken && role === ADMIN_ROLE;
-  const [communityData, setCommunityData] = useState([]);
   const [suggestionsData, setSuggestionsData] = useState([]);
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
@@ -116,18 +116,22 @@ export default function AdminDashboard() {
     };
   }, [reservationList]);
 
-  const fetchCommunityData = useCallback(async () => {
-    try {
-      const response = await axiosInstance.get('/api/community-posts', {
-        params: { page: 0, size: 3 },
-      });
-      const data = response?.data?.data || response?.data || [];
+  const { data: communityData = [], error: communityError } = useQuery({
+    ...community.getList({ page: 0, size: 3 }),
+    retry: false,
+    staleTime: 0,
+    select: (response) => {
+      const data = response?.data || response || [];
       const postsArray = data.posts || data.content || data || [];
-      setCommunityData(postsArray.slice(0, 3).map(normalizePost));
-    } catch (err) {
-      console.error('커뮤니티 데이터 불러오기 실패:', err);
+      return postsArray.slice(0, 3).map(normalizePost);
+    },
+  });
+
+  useEffect(() => {
+    if (communityError) {
+      console.error('커뮤니티 데이터 불러오기 실패:', communityError);
     }
-  }, [normalizePost]);
+  }, [communityError]);
 
   const fetchSuggestionsData = useCallback(async () => {
     try {
@@ -178,9 +182,8 @@ export default function AdminDashboard() {
   });
 
   useEffect(() => {
-    fetchCommunityData();
     fetchSuggestionsData();
-  }, [fetchCommunityData, fetchSuggestionsData]);
+  }, [fetchSuggestionsData]);
 
   return (
     <div className="w-full min-h-screen bg-gray-50 px-8 py-6">
