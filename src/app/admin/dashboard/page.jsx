@@ -7,8 +7,8 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import ReservationCard from '@components/admin/ReservationCard';
 
 import axiosInstance from '@api/instance';
-import { community } from '@api/keys/community.key';
 import { admin } from '@api/keys/admin.key';
+import { community } from '@api/keys/community.key';
 import { ADMIN_ROLE } from '@constants/auth';
 import { STUDYROOM_IMAGE_SRC } from '@constants/images';
 import { ROUTES } from '@constants/routes';
@@ -22,11 +22,8 @@ const KNOWN_ROOM_STATUS = ['IDLE', 'OCCUPIED', 'MAINTENANCE'];
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const [todayReservations, setTodayReservations] = useState([]);
-  const [tomorrowReservations, setTomorrowReservations] = useState([]);
   const { authReady, accessToken, role } = useAuthReady();
   const adminEnabled = authReady && !!accessToken && role === ADMIN_ROLE;
-  const [communityData, setCommunityData] = useState([]);
   const [suggestionsData, setSuggestionsData] = useState([]);
   const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
@@ -185,35 +182,8 @@ export default function AdminDashboard() {
   });
 
   useEffect(() => {
-    // 최초 로드
-    fetchCommunityData();
     fetchSuggestionsData();
-    fetchReservations();
-    fetchRoomData();
-
-    // 30초 폴링
-    const roomStatusInterval = setInterval(fetchRoomData, 30000);
-
-    // 탭 활성화 시 갱신
-    const handleVisibilityChange = () => {
-      if (!document.hidden) {
-        fetchRoomData();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', fetchRoomData);
-
-    return () => {
-      clearInterval(roomStatusInterval);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', fetchRoomData);
-    };
-  }, [
-    fetchCommunityData,
-    fetchReservations,
-    fetchSuggestionsData,
-    fetchRoomData,
-  ]);
+  }, [fetchSuggestionsData]);
 
   return (
     <div className="w-full min-h-screen bg-gray-50 px-8 py-6">
