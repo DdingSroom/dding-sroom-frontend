@@ -34,6 +34,8 @@ export const SUGGESTION_API_ENDPOINTS = {
   COMMENTS: '/api/suggestions/comments',
   COMMENT_BY_ID: (commentId: number) =>
     `/api/suggestions/comments/${commentId}`,
+} as const;
+
 export const USER_API_ENDPOINTS = {
   CHANGE_USERNAME: '/user/change-username',
   VERIFY_EMAIL: '/user/verify-email',
