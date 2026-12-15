@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 
@@ -33,6 +33,7 @@ export default function EditPostPage() {
   const [initialValues, setInitialValues] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
+  const initializedPostIdRef = useRef(null);
 
   const { authReady, isAuthenticated, requireLogin, redirectToLogin } =
     useRequireAuth();
@@ -50,7 +51,7 @@ export default function EditPostPage() {
 
   const {
     data,
-    isFetching: isLoading,
+    isPending: isLoading,
     error,
   } = useQuery({
     ...community.getById(Number(postId)),
@@ -78,7 +79,8 @@ export default function EditPostPage() {
       } else if (post.user_id !== userId) {
         setErrorMessage('게시글 수정 권한이 없습니다.');
         setShowErrorModal(true);
-      } else {
+      } else if (initializedPostIdRef.current !== postId) {
+        initializedPostIdRef.current = postId;
         setTitle(post.title);
         setContent(post.content);
         setCategory(post.category);
@@ -89,7 +91,7 @@ export default function EditPostPage() {
         });
       }
     }
-  }, [data, error, isLoading, userId]);
+  }, [data, error, isLoading, userId, postId]);
 
   const { mutate: updatePost, isPending } = useUpdateCommunityPost();
 
