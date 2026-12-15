@@ -17,6 +17,7 @@ const ReservationSection = () => {
   const { data: reservations = [] } = useQuery({
     ...reservation.getAll(),
     select: selectReservations,
+    refetchInterval: 10_000,
   });
   const reservedTimeSlotsByRoom = useMemo(
     () => toReservedTimeSlotsByRoom(reservations),
