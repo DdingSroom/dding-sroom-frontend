@@ -34,7 +34,8 @@ export default function EditPostPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
 
-  const { isAuthenticated, requireLogin, redirectToLogin } = useRequireAuth();
+  const { authReady, isAuthenticated, requireLogin, redirectToLogin } =
+    useRequireAuth();
   const { userId } = useTokenStore();
   const { postId } = useParams();
   const router = useRouter();
@@ -158,7 +159,7 @@ export default function EditPostPage() {
     );
   }
 
-  if (isLoading) {
+  if (!authReady || isLoading) {
     return (
       <div className="min-h-screen bg-surface-muted flex flex-col">
         <CommunityHeader title="커뮤니티" />
