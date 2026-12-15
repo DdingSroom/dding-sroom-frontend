@@ -2,16 +2,17 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 
 import Button from '@components/common/button';
 import FooterNav from '@components/common/FooterNav';
+import { Input } from '@components/common/input';
 import PrivacyPolicyFooter from '@components/common/PrivacyPolicyFooter';
 
 import { isValidPassword, strictEmailRegex } from '@constants/regex';
 import { login } from '@shared/api/auth';
 import useTokenStore from '@stores/useTokenStore';
 import { getLoginErrorMessage } from '@utils/errorMessages';
-import { Input } from '@components/common/input';
 
 function BottomSafeSpacer({ height = 64 }) {
   return (
@@ -31,6 +32,7 @@ function LoginForm() {
   const [loginError, setLoginError] = useState('');
 
   const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const [redirectUrl, setRedirectUrl] = useState('/');
 
@@ -63,6 +65,7 @@ function LoginForm() {
         return;
       }
 
+      queryClient.clear();
       setGlobalAccessToken(accessToken);
 
       // 토큰 설정이 완료된 후 리다이렉트
