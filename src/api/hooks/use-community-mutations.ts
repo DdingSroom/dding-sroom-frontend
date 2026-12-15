@@ -37,8 +37,16 @@ export const useDeleteCommunityPost = () => {
   return useMutation({
     mutationFn: deleteCommunityPost,
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: community._def,
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: community.getList().queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: community.getMyList().queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: community.getSearchList._def,
+        }),
+      ]),
   });
 };
