@@ -57,12 +57,12 @@ export default function WritePostPage() {
         category,
       },
       {
-        onSuccess: () => {
-          // if (response.error) {
-          //   setErrorMessage(response.error);
-          //   setShowErrorModal(true);
-          //   return;
-          // }
+        onSuccess: (response) => {
+          if (response?.error) {
+            setErrorMessage(response.error);
+            setShowErrorModal(true);
+            return;
+          }
           router.push('/community');
           // markClean();
         },
