@@ -15,7 +15,7 @@ export interface paths {
     put?: never;
     /**
      * 로그인
-     * @description JSON이 아닌 form 데이터로 `email`, `password`를 보냅니다. 응답 본문은 없고 헤더 `access`(액세스 토큰, 1시간)와 `refresh` HttpOnly 쿠키(24시간)가 내려옵니다.
+     * @description JSON 본문(`Content-Type: application/json`)으로 `email`, `password`를 보냅니다. 기존 form 데이터 요청도 그대로 받습니다. 응답 본문은 없고 헤더 `access`(액세스 토큰, 1시간)와 `refresh` HttpOnly 쿠키(24시간)가 내려옵니다.
      */
     post: operations['login'];
     delete?: never;
@@ -2804,6 +2804,20 @@ export interface operations {
     };
     requestBody: {
       content: {
+        'application/json': {
+          /**
+           * Format: email
+           * @description 가입한 이메일
+           * @example student@mju.ac.kr
+           */
+          email: string;
+          /**
+           * Format: password
+           * @description 비밀번호
+           * @example password123
+           */
+          password: string;
+        };
         'application/x-www-form-urlencoded': {
           /**
            * Format: email
@@ -2846,7 +2860,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description 이메일 또는 비밀번호 불일치 (본문 없음) */
+      /** @description 이메일 또는 비밀번호 불일치, JSON 형식 오류 (본문 없음) */
       401: {
         headers: {
           [name: string]: unknown;
