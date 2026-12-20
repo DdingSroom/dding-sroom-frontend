@@ -1,15 +1,15 @@
 import { api } from '@shared/api/api';
 import { RESERVATION_API_ENDPOINTS } from '@shared/api/endpoints';
 
-import type { ApiPaths, ApiSchemas } from '../types/api';
+import type { ApiSchemas } from '../types/api';
 
 export type ReservationRequest = ApiSchemas['ReservationRequestDTO'];
 export type ReservationCancelRequest =
   ApiSchemas['ReservationCancelRequestDTO'];
 
 type ReservationResponse = ApiSchemas['ReservationResponseDTO'];
-type ReservationMutationResponse =
-  ApiPaths[typeof RESERVATION_API_ENDPOINTS.RESERVATIONS]['post']['responses'][200]['content']['*/*'];
+type ReservationMessageResponse = ApiSchemas['ReservationMessageResponse'];
+type ReservationMutationResponse = ApiSchemas['ReservationMessageResponse'];
 
 // 내 예약 조회
 export const getMyReservations = () =>
@@ -18,6 +18,10 @@ export const getMyReservations = () =>
 // 전체 예약 조회
 export const getAllReservations = () =>
   api.get<ReservationResponse>(RESERVATION_API_ENDPOINTS.ALL);
+
+// 현재 혼잡도 조회
+export const getCrowdingLevel = () =>
+  api.get<ReservationMessageResponse>(RESERVATION_API_ENDPOINTS.CROWDING_LEVEL);
 
 // 예약 생성
 export const createReservation = (data: ReservationRequest) =>

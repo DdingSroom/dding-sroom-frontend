@@ -1,14 +1,15 @@
 import { api } from '@shared/api/api';
 import { COMMENT_API_ENDPOINTS } from '@shared/api/endpoints';
 
-import type { ApiPaths, ApiSchemas } from '../types/api';
+import type { ApiSchemas } from '../types/api';
 
 export type CommunityCommentRequest =
   ApiSchemas['CommunityPostCommentRequestDTO'];
 
-type CommentResponse = ApiSchemas['BaseResponseDTO'];
+type CommentResponse =
+  ApiSchemas['BaseResponseDTOCommunityPostCommentResponseDTO'];
 type MyCommentsResponse =
-  ApiPaths[typeof COMMENT_API_ENDPOINTS.MY_COMMENTS]['get']['responses'][200]['content']['*/*'];
+  ApiSchemas['BaseResponseDTOListCommunityPostCommentResponseDTO'];
 
 // 내가 작성한 댓글 조회
 export const getMyComments = () =>

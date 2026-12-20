@@ -1,19 +1,30 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
+import { Input } from '@components/common/input';
 import Textarea from '@components/common/textarea';
 
+import {
+  useCreateNotification,
+  useDeleteNotification,
+  useUpdateNotification,
+} from '@api/hooks/use-notification-mutations';
+import { notification } from '@api/keys/notification.key';
 import { useDraft } from '@hooks/use-draft';
 
-import axiosInstance from '@api/instance';
-
-import { Input } from '@components/common/input';
-
 export default function NotificationManagement() {
-  const [notifications, setNotifications] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const {
+    data,
+    isFetching: isLoading,
+    error,
+  } = useQuery({
+    ...notification.getList(),
+    retry: false,
+  });
+  const notifications = data?.error ? [] : (data?.data ?? []);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -27,107 +38,103 @@ export default function NotificationManagement() {
   const [alertMessage, setAlertMessage] = useState('');
 
   useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  const fetchNotifications = async () => {
-    setIsLoading(true);
-    try {
-      const response = await axiosInstance.get('/api/notification/list');
-      if (response.data.error) {
-        setAlertMessage(response.data.error);
-        return;
-      }
-      setNotifications(response.data.data || []);
-    } catch (error) {
+    if (error) {
       console.error('공지사항 조회 실패:', error);
       setAlertMessage('공지사항을 불러오는데 실패했습니다.');
-    } finally {
-      setIsLoading(false);
+    } else if (data?.error) {
+      setAlertMessage(data.error);
     }
+  }, [data, error]);
+
+  const { mutate: createNotificationMutation } = useCreateNotification();
+  const { mutate: updateNotificationMutation } = useUpdateNotification();
+  const { mutate: deleteNotificationMutation } = useDeleteNotification();
+
+  const handleCreateNotificationMutation = (data) => {
+    createNotificationMutation(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 생성되었습니다!');
+        setFormData({ title: '', content: '' });
+        draft.clear();
+        setShowCreateForm(false);
+      },
+      onError: (error) => {
+        console.error('공지사항 생성 실패:', error);
+        setAlertMessage('공지사항 생성에 실패했습니다.');
+      },
+    });
   };
 
-  const handleCreateNotification = async () => {
+  const handleUpdateNotificationMutation = (data) => {
+    updateNotificationMutation(data, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 수정되었습니다!');
+        setFormData({ title: '', content: '' });
+        setShowEditForm(false);
+        setSelectedNotification(null);
+      },
+      onError: (error) => {
+        console.error('공지사항 수정 실패:', error);
+        setAlertMessage('공지사항 수정에 실패했습니다.');
+      },
+    });
+  };
+
+  const handleDeleteNotificationMutation = (id) => {
+    deleteNotificationMutation(id, {
+      onSuccess: (response) => {
+        if (response.error) {
+          setAlertMessage(response.error);
+          return;
+        }
+        setAlertMessage('공지사항이 성공적으로 삭제되었습니다!');
+      },
+      onError: (error) => {
+        console.error('공지사항 삭제 실패:', error);
+        setAlertMessage('공지사항 삭제에 실패했습니다.');
+      },
+    });
+  };
+
+  const handleCreateNotification = () => {
     if (!formData.title.trim() || !draft.value.trim()) {
       alert('제목과 내용을 모두 입력해주세요.');
       return;
     }
-
-    try {
-      const response = await axiosInstance.post('/api/notification/create', {
-        title: formData.title,
-        content: draft.value,
-      });
-
-      if (response.data.error) {
-        setAlertMessage(response.data.error);
-        return;
-      }
-
-      setAlertMessage('공지사항이 성공적으로 생성되었습니다!');
-      setFormData({ title: '', content: '' });
-      draft.clear();
-      setShowCreateForm(false);
-      fetchNotifications();
-    } catch (error) {
-      console.error('공지사항 생성 실패:', error);
-      setAlertMessage('공지사항 생성에 실패했습니다.');
-    }
+    handleCreateNotificationMutation({
+      title: formData.title,
+      content: draft.value,
+    });
   };
 
-  const handleUpdateNotification = async () => {
+  const handleUpdateNotification = () => {
     if (!formData.title.trim() || !formData.content.trim()) {
       setAlertMessage('제목과 내용을 모두 입력해주세요.');
       return;
     }
-
-    try {
-      const response = await axiosInstance.put('/api/notification/update', {
-        notificationId: selectedNotification.id,
-        title: formData.title,
-        content: formData.content,
-      });
-
-      if (response.data.error) {
-        setAlertMessage(response.data.error);
-        return;
-      }
-
-      setAlertMessage('공지사항이 성공적으로 수정되었습니다!');
-      setFormData({ title: '', content: '' });
-      setShowEditForm(false);
-      setSelectedNotification(null);
-      fetchNotifications();
-    } catch (error) {
-      console.error('공지사항 수정 실패:', error);
-      setAlertMessage('공지사항 수정에 실패했습니다.');
-    }
+    handleUpdateNotificationMutation({
+      notificationId: selectedNotification.id,
+      title: formData.title,
+      content: formData.content,
+    });
   };
 
   const handleDeleteNotification = (notificationId) => {
     setDeleteTargetId(notificationId);
   };
 
-  const confirmDeleteNotification = async () => {
+  const confirmDeleteNotification = () => {
     const notificationId = deleteTargetId;
     setDeleteTargetId(null);
-
-    try {
-      const response = await axiosInstance.delete(
-        `/api/notification/delete/${notificationId}`,
-      );
-
-      if (response.data.error) {
-        setAlertMessage(response.data.error);
-        return;
-      }
-
-      setAlertMessage('공지사항이 성공적으로 삭제되었습니다!');
-      fetchNotifications();
-    } catch (error) {
-      console.error('공지사항 삭제 실패:', error);
-      setAlertMessage('공지사항 삭제에 실패했습니다.');
-    }
+    handleDeleteNotificationMutation(notificationId);
   };
 
   const formatDate = (dateArray) => {

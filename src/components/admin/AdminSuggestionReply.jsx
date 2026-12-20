@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { useUnsavedChangesGuard } from '@components/common/navigation-guard/navigation-guard-provider';
 import Textarea from '@components/common/textarea';
 
-import axiosInstance from '@api/instance';
+import { useCreateSuggestionComment } from '@api/hooks/use-suggestion-mutations';
 
 function parseError(err) {
   return (
@@ -26,33 +26,36 @@ export default function AdminSuggestionReply({ suggestion, onUpdate }) {
   const [value, setValue] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const { mutate: createSuggestionComment } = useCreateSuggestionComment();
 
   const isDirty = value.trim() !== '';
   const { markClean } = useUnsavedChangesGuard(isDirty);
 
-  const submit = async () => {
+  const submit = () => {
     setError('');
     if (!value.trim()) {
       setError('답변 내용을 입력해 주세요.');
       return;
     }
 
-    try {
-      setSubmitting(true);
-      await axiosInstance.post('/api/suggestions/comments', {
+    setSubmitting(true);
+    createSuggestionComment(
+      {
         suggest_post_id: Number(suggestion?.id),
         answer_content: value.trim(),
-      });
-      markClean();
-      setValue('');
-      if (typeof onUpdate === 'function') {
-        onUpdate();
-      }
-    } catch (e) {
-      setError(parseError(e));
-    } finally {
-      setSubmitting(false);
-    }
+      },
+      {
+        onSuccess: () => {
+          markClean();
+          setValue('');
+          if (typeof onUpdate === 'function') {
+            onUpdate();
+          }
+        },
+        onError: (e) => setError(parseError(e)),
+        onSettled: () => setSubmitting(false),
+      },
+    );
   };
 
   return (

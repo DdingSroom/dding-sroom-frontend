@@ -16,14 +16,13 @@ export default function PostPreview({
   title,
   content,
   category,
-  created_at: createdAtArray,
+  created_at: createdAt,
 }: PostPreviewProps) {
   const { categoryName, createdAtDateTime, createdAtText } =
     getPostPreviewViewModel({
       category,
-      createdAt: createdAtArray,
+      createdAt,
     });
-
   return (
     <li className="list-none">
       <article>
