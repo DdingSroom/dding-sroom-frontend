@@ -1,8 +1,4 @@
-import {
-  type QueryClient,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import {
   createCommunityPost,
@@ -11,23 +7,15 @@ import {
 } from '@api/community.api';
 import { community } from '@api/keys/community.key';
 
-const invalidateCommunity = (queryClient: QueryClient) =>
-  queryClient.invalidateQueries({
-    queryKey: community._def,
-    refetchType: 'none',
-  });
-
 export const useCreateCommunityPost = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: createCommunityPost,
-    retry: false,
-    onSuccess: (response) => {
-      if (!response.error) {
-        void invalidateCommunity(queryClient);
-      }
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: community._def,
+      }),
   });
 };
 
@@ -36,12 +24,10 @@ export const useUpdateCommunityPost = () => {
 
   return useMutation({
     mutationFn: updateCommunityPost,
-    retry: false,
-    onSuccess: (response) => {
-      if (!response.error) {
-        void invalidateCommunity(queryClient);
-      }
-    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: community._def,
+      }),
   });
 };
 
@@ -50,11 +36,17 @@ export const useDeleteCommunityPost = () => {
 
   return useMutation({
     mutationFn: deleteCommunityPost,
-    retry: false,
-    onSuccess: (response) => {
-      if (!response.error) {
-        void invalidateCommunity(queryClient);
-      }
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: community.getList().queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: community.getMyList().queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: community.getSearchList._def,
+        }),
+      ]),
   });
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 
@@ -31,11 +31,12 @@ export default function EditPostPage() {
   const [content, setContent] = useState('');
   const [category, setCategory] = useState(1);
   const [initialValues, setInitialValues] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showErrorModal, setShowErrorModal] = useState(false);
+  const initializedPostIdRef = useRef(null);
 
-  const { isAuthenticated, requireLogin, redirectToLogin } = useRequireAuth();
+  const { authReady, isAuthenticated, requireLogin, redirectToLogin } =
+    useRequireAuth();
   const { userId } = useTokenStore();
   const { postId } = useParams();
   const router = useRouter();
@@ -48,20 +49,21 @@ export default function EditPostPage() {
 
   const { markClean } = useUnsavedChangesGuard(isDirty);
 
-  const { data, isLoading, error } = useQuery({
+  const {
+    data,
+    isPending: isLoading,
+    error,
+  } = useQuery({
     ...community.getById(Number(postId)),
-    enabled: isAuthenticated && !!postId,
+    enabled: isAuthenticated && Boolean(postId),
     retry: false,
     staleTime: 0,
   });
 
-  const loadedPostId = String(postId);
-
   useEffect(() => {
-    if (initialValues?.postId === loadedPostId) {
+    if (isLoading) {
       return;
     }
-
     if (error) {
       console.error('게시글 불러오기 실패:', error);
       setErrorMessage('게시글을 불러오는 중 오류가 발생했습니다.');
@@ -70,48 +72,28 @@ export default function EditPostPage() {
       setErrorMessage(data.error);
       setShowErrorModal(true);
     } else if (data) {
-      const found = data.data;
-      if (!found) {
+      const post = data.data;
+      if (!post) {
         setErrorMessage('존재하지 않는 게시글입니다.');
         setShowErrorModal(true);
-      } else if (found.user_id !== userId) {
+      } else if (post.user_id !== userId) {
         setErrorMessage('게시글 수정 권한이 없습니다.');
         setShowErrorModal(true);
-      } else {
-        setTitle(found.title);
-        setContent(found.content);
-        setCategory(found.category);
+      } else if (initializedPostIdRef.current !== postId) {
+        initializedPostIdRef.current = postId;
+        setTitle(post.title);
+        setContent(post.content);
+        setCategory(post.category);
         setInitialValues({
-          postId: loadedPostId,
-          title: found.title,
-          content: found.content,
-          category: found.category,
+          title: post.title,
+          content: post.content,
+          category: post.category,
         });
       }
     }
-  }, [data, error, userId, loadedPostId, initialValues?.postId]);
+  }, [data, error, isLoading, userId, postId]);
 
-  const { mutate: updatePost } = useUpdateCommunityPost();
-
-  const handleUpdatePost = (data) => {
-    updatePost(data, {
-      onSuccess: (response) => {
-        if (response.error) {
-          setErrorMessage(response.error);
-          setShowErrorModal(true);
-          return;
-        }
-        markClean();
-        router.push(`/community/${postId}`);
-      },
-      onError: (e) => {
-        console.error('게시글 수정 실패:', e);
-        setErrorMessage('게시글 수정 중 오류가 발생했습니다.');
-        setShowErrorModal(true);
-      },
-      onSettled: () => setIsSubmitting(false),
-    });
-  };
+  const { mutate: updatePost, isPending } = useUpdateCommunityPost();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -126,13 +108,30 @@ export default function EditPostPage() {
       return;
     }
 
-    setIsSubmitting(true);
-    handleUpdatePost({
-      post_id: parseInt(postId),
-      title: title.trim(),
-      content: content.trim(),
-      category,
-    });
+    updatePost(
+      {
+        post_id: Number(postId),
+        title: title.trim(),
+        content: content.trim(),
+        category,
+      },
+      {
+        onSuccess: (response) => {
+          if (response.error) {
+            setErrorMessage(response.error);
+            setShowErrorModal(true);
+            return;
+          }
+          router.push(`/community/${postId}`);
+          markClean();
+        },
+        onError: (mutationError) => {
+          console.error('게시글 수정 실패:', mutationError);
+          setErrorMessage('게시글 수정 중 오류가 발생했습니다.');
+          setShowErrorModal(true);
+        },
+      },
+    );
   };
 
   const handleErrorModalClose = () => {
@@ -162,7 +161,7 @@ export default function EditPostPage() {
     );
   }
 
-  if (isLoading) {
+  if (!authReady || isLoading) {
     return (
       <div className="min-h-screen bg-surface-muted flex flex-col">
         <CommunityHeader title="커뮤니티" />
@@ -225,7 +224,7 @@ export default function EditPostPage() {
                 value={title}
                 onChange={(value) => setTitle(value)}
                 placeholder="제목을 입력하세요"
-                disabled={isSubmitting}
+                disabled={isPending}
                 maxLength={100}
               />
               <div className="mt-1 text-right text-xs-plus text-gray-400">
@@ -248,7 +247,7 @@ export default function EditPostPage() {
 - 서로를 존중하는 언어를 사용해주세요
 - 개인정보나 연락처는 공유하지 마세요`}
                 maxLength={1000}
-                disabled={isSubmitting}
+                disabled={isPending}
                 className="bg-white"
               />
             </div>
@@ -256,10 +255,10 @@ export default function EditPostPage() {
             <div>
               <button
                 type="submit"
-                disabled={isSubmitting || !title.trim() || !content.trim()}
+                disabled={isPending || !title.trim() || !content.trim()}
                 className="w-full py-3.5 rounded-lg text-white bg-brand hover:bg-brand-hover font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
-                {isSubmitting ? '게시글 수정 중…' : '수정 완료'}
+                {isPending ? '게시글 수정 중…' : '수정 완료'}
               </button>
             </div>
           </form>

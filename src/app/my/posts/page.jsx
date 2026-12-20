@@ -52,60 +52,6 @@ export default function MyPostsPage() {
     }
   }, [data, error]);
 
-  const handlePostClick = (postId) => {
-    router.push(`/community/${postId}`);
-  };
-
-  const formatDate = (dateArray) => {
-    if (!Array.isArray(dateArray)) {
-      return '';
-    }
-    const [year, month, day, hour, minute] = dateArray;
-    const date = new Date(year, month - 1, day, hour || 0, minute || 0);
-
-    const now = new Date();
-    const diffInMs = now - date;
-    const diffInHours = diffInMs / (1000 * 60 * 60);
-    const diffInDays = diffInMs / (1000 * 60 * 60 * 24);
-
-    if (diffInHours < 24) {
-      if (diffInHours < 1) {
-        const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
-        return `${diffInMinutes}분 전`;
-      }
-      return `${Math.floor(diffInHours)}시간 전`;
-    } else if (diffInDays < 30) {
-      return `${Math.floor(diffInDays)}일 전`;
-    } else {
-      return `${year}.${String(month).padStart(2, '0')}.${String(day).padStart(2, '0')}`;
-    }
-  };
-
-  const getCategoryName = (category) =>
-    category === 1 ? '일반게시판' : '분실물게시판';
-
-  const truncateContent = (content, maxLength = 80) => {
-    if (content.length <= maxLength) {
-      return content;
-    }
-    return content.substring(0, maxLength) + '...';
-  };
-
-  const isUpdated = (createdAt, updatedAt) => {
-    if (!Array.isArray(createdAt) || !Array.isArray(updatedAt)) {
-      return false;
-    }
-
-    const createdTime = new Date(
-      ...createdAt.slice(0, 6).map((v, i) => (i === 1 ? v - 1 : v)),
-    ).getTime();
-    const updatedTime = new Date(
-      ...updatedAt.slice(0, 6).map((v, i) => (i === 1 ? v - 1 : v)),
-    ).getTime();
-
-    return Math.abs(updatedTime - createdTime) > 1000;
-  };
-
   if (requireLogin) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col">

@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
 
 import BasicModal from '@components/common/basic-modal';
 import FooterNav from '@components/common/FooterNav';
@@ -12,6 +12,13 @@ import CommunityHeader from '@components/community/CommunityHeader';
 
 import { community } from '@api/keys/community.key';
 import useRequireAuth from '@hooks/use-require-auth';
+import { parseCommunityDate } from '@utils/post-preview';
+
+const CATEGORIES = [
+  { id: 'all', name: '전체글', value: undefined },
+  { id: 'general', name: '일반 게시판', value: 1 },
+  { id: 'lost', name: '분실물 게시판', value: 2 },
+];
 
 function BottomSafeSpacer({ height = 64 }) {
   return (
@@ -29,11 +36,9 @@ export default function CommunityPage() {
   const { isAuthenticated, requireLogin, redirectToLogin } = useRequireAuth();
   const router = useRouter();
 
-  const categories = [
-    { id: 'all', name: '전체글' },
-    { id: 'general', name: '일반 게시판' },
-    { id: 'lost', name: '분실물 게시판' },
-  ];
+  const selectedCategory = CATEGORIES.find(
+    (category) => category.id === activeCategory,
+  );
 
   const {
     data,
@@ -43,17 +48,19 @@ export default function CommunityPage() {
     ...(activeCategory === 'all'
       ? community.getList()
       : community.getSearchList({
-          category: activeCategory === 'general' ? '1' : '2',
+          category: selectedCategory?.value,
         })),
     enabled: isAuthenticated,
-    retry: false,
-    staleTime: 0,
   });
+
   const posts = useMemo(() => {
     const postsData = activeCategory === 'all' ? data?.data : data?.posts;
-    return (Array.isArray(postsData) ? postsData : []).slice().sort((a, b) => {
-      return new Date(b.created_at) - new Date(a.created_at);
-    });
+
+    return (Array.isArray(postsData) ? postsData : []).toSorted(
+      (a, b) =>
+        (parseCommunityDate(b.created_at)?.getTime() ?? 0) -
+        (parseCommunityDate(a.created_at)?.getTime() ?? 0),
+    );
   }, [data, activeCategory]);
 
   useEffect(() => {
@@ -74,7 +81,7 @@ export default function CommunityPage() {
   if (requireLogin) {
     return (
       <div className="min-h-screen bg-surface-muted flex flex-col">
-        <CommunityHeader showBackButton={false} />
+        <CommunityHeader showSearch />
         <BasicModal
           isOpen={requireLogin}
           onClose={redirectToLogin}
@@ -90,13 +97,13 @@ export default function CommunityPage() {
 
   return (
     <div className="min-h-screen bg-surface-muted flex flex-col">
-      <CommunityHeader showBackButton={false} />
+      <CommunityHeader showSearch />
 
       {/* 상단 카테고리 탭 */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex">
-            {categories.map((category) => {
+            {CATEGORIES.map((category) => {
               const active = activeCategory === category.id;
               return (
                 <button
@@ -119,7 +126,7 @@ export default function CommunityPage() {
         </div>
       </div>
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-4 pb-28">
+      <main className="relative flex-1 max-w-4xl mx-auto w-full px-4 py-4 pb-28">
         {isLoading ? (
           <div className="flex justify-center items-center py-16">
             <div className="flex flex-col items-center gap-3">
@@ -189,19 +196,42 @@ export default function CommunityPage() {
             </ul>
           </div>
         )}
+
+        <div className="hidden md:block">
+          <div className="pointer-events-auto absolute right-4 bottom-1 z-50">
+            <button
+              onClick={handleWritePost}
+              aria-label="새 글 작성"
+              className="w-14 h-14 rounded-full bg-brand text-white shadow-lg hover:shadow-xl transition-transform active:scale-95 flex items-center justify-center"
+            >
+              <svg
+                className="w-6 h-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
       </main>
 
+      {/* Mobile: 뷰포트 기준 fixed (조금 더 위) */}
       <div
-        className="pointer-events-none fixed inset-x-0 z-floating max-w-layout mx-auto w-full"
-        style={{
-          bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))',
-        }}
+        className="md:hidden pointer-events-none fixed inset-x-0 z-50"
+        style={{ bottom: 'calc(92px + env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="max-w-4xl mx-auto px-4 flex justify-end">
+        <div className="pointer-events-auto max-w-4xl mx-auto px-4 flex justify-end">
           <button
             onClick={handleWritePost}
             aria-label="새 글 작성"
-            className="pointer-events-auto w-14 h-14 rounded-full bg-brand text-white shadow-lg hover:shadow-xl transition-transform active:scale-95 flex items-center justify-center"
+            className="w-14 h-14 rounded-full bg-brand text-white shadow-lg hover:shadow-xl transition-transform active:scale-95 flex items-center justify-center"
           >
             <svg
               className="w-6 h-6"
@@ -219,6 +249,7 @@ export default function CommunityPage() {
           </button>
         </div>
       </div>
+
       <BasicModal
         isOpen={showErrorModal}
         onClose={() => setShowErrorModal(false)}

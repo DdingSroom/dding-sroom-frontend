@@ -42,8 +42,20 @@ export const USER_API_ENDPOINTS = {
   WITHDRAW: '/user/withdraw',
 } as const;
 
+export const COMMENT_API_ENDPOINTS = {
+  COMMENTS: '/api/community-posts/comments',
+  MY_COMMENTS: '/api/community-posts/comments/me',
+  REPLIES_BY_COMMENT: (commentId: number) =>
+    `/api/community-posts/comments/${commentId}/replies`,
+  COMMENTS_BY_POST: (postId: number) =>
+    `/api/community-posts/comments/post/${postId}`,
+} as const;
+
 export const RESERVATION_API_ENDPOINTS = {
-  ALL_RESERVATIONS: '/api/reservations/all-reservation',
+  RESERVATIONS: '/api/reservations',
+  CANCEL: '/api/reservations/cancel',
+  MY_RESERVATIONS: '/api/reservations/me',
+  ALL: '/api/reservations/all-reservation',
   CROWDING_LEVEL: '/api/reservations/crowding-level',
 } as const;
 

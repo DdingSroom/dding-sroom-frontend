@@ -1,18 +1,25 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 
-import { getCrowdingLevel } from '@api/reservation.api';
+import {
+  getAllReservations,
+  getCrowdingLevel,
+  getMyReservations,
+} from '@api/reservation.api';
 
+/** ---------- (공통) 예약 쿼리 ----------- */
 export const reservation = createQueryKeys('reservation', {
+  // 모든 예약 조회
   getAll: () => ({
     queryKey: ['all'],
-    // queryFn: () => null, (추후 추가 예정)
+    queryFn: getAllReservations,
   }),
   getCrowdingLevel: () => ({
     queryKey: ['crowding-level'],
-    queryFn: () => getCrowdingLevel(),
+    queryFn: getCrowdingLevel,
   }),
+  // 나의 예약 조회
   getMyReservations: () => ({
     queryKey: ['me'],
-    // queryFn: () => null,
+    queryFn: getMyReservations,
   }),
 });
